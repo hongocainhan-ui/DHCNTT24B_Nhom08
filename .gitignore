@@ -1,0 +1,23 @@
+# Node / Frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+.env.*
+!.env.example
+
+# .NET / Backend
+bin/
+obj/
+*.user
+*.suo
+.vs/
+[Bb]uild/
+
+# IDE & OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
