@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phân công đồ án UniLib v2.1 — Back end · Front end · PTPM hướng đối tượng</title>
+<style>
+  :root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1f;--mute:#5f6368;--line:#e3e3df;
+        --an:#1f5fbf;--an-bg:#eef3fc;--my:#b4366b;--my-bg:#fcf0f5;--ng:#1e7a46;--ng-bg:#eef8f1;--acc:#1f5fbf}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+  main{max-width:1100px;margin:0 auto;padding:32px 24px 64px}
+  header h1{margin:0;font-size:26px}
+  header p{margin:4px 0 0;color:var(--mute)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px 26px;margin-top:22px}
+  h2{margin:0 0 12px;font-size:20px}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:#fafaf8}
+  code{background:#f1f1ee;padding:1px 5px;border-radius:4px;font:12.5px Consolas,monospace}
+  .req{border:2px solid var(--acc);background:#f1f5fc;border-radius:10px;padding:12px 16px;margin:4px 0 4px}
+  .person{border-top:5px solid}
+  .an{border-top-color:var(--an)} .an h2{color:var(--an)}
+  .my{border-top-color:var(--my)} .my h2{color:var(--my)}
+  .ng{border-top-color:var(--ng)} .ng h2{color:var(--ng)}
+  .pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;margin-left:8px;vertical-align:middle}
+  .an .pill{background:var(--an-bg);color:var(--an)} .my .pill{background:var(--my-bg);color:var(--my)} .ng .pill{background:var(--ng-bg);color:var(--ng)}
+  .sub{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin:16px 0 4px;font-weight:600}
+  ul.check{list-style:none;padding-left:0;margin:4px 0}
+  ul.check li{padding:3px 0 3px 28px;position:relative}
+  ul.check input{position:absolute;left:2px;top:7px;width:16px;height:16px}
+  ul.check li.done{color:var(--mute);text-decoration:line-through}
+  .opt{display:inline-block;font-size:11px;font-weight:600;color:#a15c00;background:#fdf6ea;border:1px solid #ecd3a8;border-radius:99px;padding:0 7px;margin-left:4px;white-space:nowrap}
+  .rq{display:inline-block;font-size:11px;font-weight:600;color:#1f5fbf;background:#eef3fc;border:1px solid #c5d6f3;border-radius:99px;padding:0 7px;margin-left:4px;white-space:nowrap}
+  .lock{background:#fff7e6;border:1px solid #ecd3a8;border-radius:8px;padding:10px 14px;margin:10px 0}
+  .progress{font-size:13px;color:var(--mute);margin-top:8px}
+  .bar{height:6px;background:#eee;border-radius:99px;overflow:hidden;margin-top:4px}
+  .bar>i{display:block;height:100%;width:0;transition:width .2s}
+  .an .bar>i{background:var(--an)} .my .bar>i{background:var(--my)} .ng .bar>i{background:var(--ng)}
+  .c-an{color:var(--an);font-weight:600}.c-my{color:var(--my);font-weight:600}.c-ng{color:var(--ng);font-weight:600}
+  footer{color:var(--mute);font-size:13px;margin-top:24px}
+  @page{size:A4;margin:14mm 12mm}
+  @media print{
+    body{background:#fff;font-size:12px;line-height:1.5}
+    main{padding:0;max-width:none}
+    section{margin-top:12px;padding:12px 16px;break-inside:auto}
+    section:not(.person){break-inside:avoid}
+    ul.check li{padding:2px 0 2px 26px}
+    ul.check input{top:5px}
+    .sub{margin:10px 0 3px}
+    section.person{break-before:page}
+    .progress,.screen-only{display:none}
+    table,tr,li,.req{break-inside:avoid}
+    .sub{break-after:avoid}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Phân công đồ án — Hệ thống quản lý thư viện UniLib (v2.1)</h1>
+  <p>3 môn: Back end · Front end · Phát triển phần mềm hướng đối tượng — Nhóm: Ái Nhân, Diễm My, Kim Ngân</p>
+  <p>Đi kèm tài liệu <code>spec_thong_nhat.html</code> v2.1 — mã R, UC, BR trong file này tra trong spec đó.</p>
+</header>
+
+<section>
+  <h2>Đề bài</h2>
+  <div class="req">“Xây dựng hệ thống cho <b>bạn đọc mượn, trả sách</b> và <b>thủ thư quản lý các bản sao sách</b>. Mỗi bạn đọc <b>mượn tối đa 5 cuốn</b>, <b>trả trễ bị tính phạt</b>; <b>thẻ bạn đọc dùng mã QR có thời hạn</b>.”</div>
+  <table>
+    <tr><th>Mã</th><th>Ý của đề</th><th>Người chịu trách nhiệm</th></tr>
+    <tr><td>R1</td><td>Bạn đọc mượn sách</td><td class="c-an">Ái Nhân</td></tr>
+    <tr><td>R2</td><td>Bạn đọc trả sách</td><td class="c-an">Ái Nhân</td></tr>
+    <tr><td>R3</td><td>Thủ thư quản lý các bản sao sách</td><td class="c-my">Diễm My</td></tr>
+    <tr><td>R4</td><td>Mỗi bạn đọc mượn tối đa 5 cuốn</td><td class="c-an">Ái Nhân</td></tr>
+    <tr><td>R5</td><td>Trả trễ bị tính phạt (1.000đ / ngày / cuốn)</td><td class="c-an">Ái Nhân</td></tr>
+    <tr><td>R6</td><td>Thẻ bạn đọc dùng mã QR có thời hạn (12 tháng)</td><td class="c-ng">Kim Ngân</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Nguyên tắc chia việc</h2>
+  <p>Mỗi người <b>phụ trách chính một môn</b>, đồng thời <b>làm trọn một nhóm chức năng</b> ở cả 3 môn: vẽ UML → viết API → làm giao diện. Khi bảo vệ, ai cũng trả lời được cả 3 môn về phần mình.</p>
+  <table>
+    <tr><th></th><th class="c-an">Ái Nhân</th><th class="c-my">Diễm My</th><th class="c-ng">Kim Ngân</th></tr>
+    <tr><td><b>Phụ trách chính</b></td><td>Back end</td><td>Front end</td><td>PTPM hướng đối tượng</td></tr>
+    <tr><td><b>Nhóm chức năng</b></td><td>Mượn tại quầy, trả sách, phạt trễ, sách đang mượn</td><td>Đầu sách, bản sao, mã vạch, kho, tìm kiếm</td><td>Đăng nhập, bạn đọc, thẻ QR có thời hạn, cấu hình</td></tr>
+    <tr><td><b>Ý đề bài</b></td><td>R1, R2, R4, R5</td><td>R3</td><td>R6</td></tr>
+    <tr><td><b>Use case</b></td><td>UC5, UC6*, UC7, UC8, UC9</td><td>UC4, UC10, UC11, UC12, UC15*</td><td>UC1, UC2, UC3, UC13, UC14, UC16, UC17</td></tr>
+  </table>
+  <p>Nhãn <span class="opt">Nên có</span> = làm sau khi xong phần bắt buộc. Nhãn <span class="rq">R4</span> = việc trực tiếp đáp ứng ý đề bài.</p>
+  <p class="progress">Tick vào ô khi xong việc (chỉ trên bản HTML; trạng thái lưu trong trình duyệt của từng người).</p>
+</section>
+
+<!-- ================= ÁI NHÂN ================= -->
+<section class="person an" data-who="an">
+  <h2>👩‍💻 Ái Nhân <span class="pill">Phụ trách chính: Back end</span></h2>
+  <div class="progress"><span class="pct">0%</span><div class="bar"><i></i></div></div>
+
+  <div class="sub">Việc chung cho cả nhóm (tuần 1)</div>
+  <ul class="check">
+    <li>Dựng solution .NET 10 gồm 4 project Clean Architecture; cấu hình PostgreSQL + EF Core</li>
+    <li>Viết entity, cấu hình, migration ban đầu + dữ liệu mẫu (sách, bản sao, bạn đọc có thẻ)</li>
+    <li>Pipeline Behaviors (Logging, Validation, Transaction), <code>GlobalExceptionHandler</code> → ProblemDetails có mã BR, <code>Result&lt;T&gt;</code>, <code>PagedResult&lt;T&gt;</code></li>
+    <li>Bật Swagger, CORS, Hangfire, bảng <code>system_configs</code>; tạo repo GitHub và quy ước đặt tên nhánh</li>
+  </ul>
+
+  <div class="sub">Môn Back end</div>
+  <ul class="check">
+    <li>Domain: <code>LoanRequest</code>, <code>LoanItem</code>, <code>Fine</code>; <code>Reader.CanBorrow()</code> kiểm tra <b>tối đa 5 cuốn</b> <span class="rq">R4</span></li>
+    <li><code>FineCalculator</code> + <code>LateFeeStrategy</code> (số ngày trễ × 1.000đ) <span class="rq">R5</span></li>
+    <li>API <b>mượn tại quầy</b> <code>POST /circulation/checkout</code> (qrToken + danh sách mã vạch), khóa dòng chống vượt 5 cuốn <span class="rq">R1</span><span class="rq">R4</span></li>
+    <li>API <code>GET /circulation/lookup</code> (phạt dự kiến) và <code>POST /loan-items/{id}/return</code> <span class="rq">R2</span><span class="rq">R5</span></li>
+    <li>API <code>/fines</code>, <code>POST /fines/{id}/pay</code>, <code>/loans?overdue=true</code></li>
+    <li>API <code>/me/loans</code>, <code>/me/loan-items/active</code>, <code>/me/fines</code></li>
+    <li><code>DamageCompensationStrategy</code> (bồi thường hư / mất) <span class="opt">Nên có</span></li>
+    <li>Đặt mượn trực tuyến: <code>POST /loans</code>, hủy, giao sách đặt trước, <code>PickupExpiryJob</code> <span class="opt">Nên có</span></li>
+    <li>Gia hạn sách <code>/loan-items/{id}/renew</code> (+7 ngày, tối đa 2 lần) và <code>DueReminderJob</code> <span class="opt">Nên có</span></li>
+  </ul>
+
+  <div class="sub">Môn Front end</div>
+  <ul class="check">
+    <li>Màn hình <b>Quầy mượn</b>: dùng <code>QrScanner</code> quét thẻ → hiển thị bạn đọc + <b>“Đang giữ x/5”</b> → quét mã vạch → xác nhận <span class="rq">R1</span><span class="rq">R4</span></li>
+    <li>Màn hình <b>Quầy trả</b>: quét mã vạch → số ngày trễ + phạt dự kiến → xác nhận <span class="rq">R2</span><span class="rq">R5</span></li>
+    <li>Màn hình <b>Thu phạt</b> và danh sách <b>phiếu quá hạn</b></li>
+    <li>Trang bạn đọc: <b>Sách đang mượn</b> (hạn trả, badge trễ), Lịch sử, <b>Tiền phạt của tôi</b></li>
+    <li>Giỏ đặt mượn trực tuyến, nút Gia hạn, nút Hủy đặt <span class="opt">Nên có</span></li>
+  </ul>
+
+  <div class="sub">Môn PTPM hướng đối tượng</div>
+  <ul class="check">
+    <li>Đặc tả UC5 (mượn tại quầy), UC7 (trả sách), UC8 (phạt), UC9; UC6 nếu làm đặt trực tuyến</li>
+    <li>Sơ đồ tuần tự: mượn tại quầy bằng QR, trả sách &amp; tính phạt</li>
+    <li>Sơ đồ trạng thái phiếu mượn; sơ đồ hoạt động mượn – trả tại quầy</li>
+    <li>Viết phần giải thích Strategy (tính phạt) trong báo cáo</li>
+    <li>Unit test: <code>Reader.CanBorrow</code> (4 cuốn + 1 = OK, 4 + 2 = lỗi BR-21), <code>LateFeeStrategy</code> (trễ 0 / 1 / 10 ngày)</li>
+  </ul>
+</section>
+
+<!-- ================= DIỄM MY ================= -->
+<section class="person my" data-who="my">
+  <h2>👩‍🎨 Diễm My <span class="pill">Phụ trách chính: Front end</span></h2>
+  <div class="progress"><span class="pct">0%</span><div class="bar"><i></i></div></div>
+
+  <div class="sub">Việc chung cho cả nhóm (tuần 1)</div>
+  <ul class="check">
+    <li>Dựng khung React 19 + Vite + TypeScript + Tailwind + shadcn/ui</li>
+    <li>Layout chung: header, menu bạn đọc, sidebar thủ thư / quản trị, footer</li>
+    <li>Routing: <code>PublicRoute</code>, <code>ReaderRoute</code>, <code>StaffRoute</code></li>
+    <li><code>axiosClient</code> (gắn token, tự refresh khi gặp 401) + TanStack Query</li>
+    <li>Component dùng chung: <code>BookCard</code>, <code>StatusBadge</code>, <code>Pagination</code>, <code>HoldingMeter</code> (x/5), giao diện đang tải / rỗng / lỗi</li>
+    <li>Chốt bộ màu và badge (Đang mượn, Sắp hạn, Quá hạn, Đã trả); viết hướng dẫn ngắn cho 2 bạn</li>
+  </ul>
+
+  <div class="sub">Môn Back end</div>
+  <ul class="check">
+    <li>Domain: <code>Book</code>, <code>BookCopy</code> (Hold, Checkout, Return, Dispose), <code>StockReceipt</code> <span class="rq">R3</span></li>
+    <li>API <code>/books</code>: tìm kiếm, lọc, chi tiết, thêm / sửa / ẩn</li>
+    <li>API danh mục: <code>/categories</code>, <code>/authors</code>, <code>/publishers</code>, <code>/shelves</code></li>
+    <li>API <b>bản sao</b>: <code>/books/{id}/copies</code>, <code>PATCH /copies/{id}</code>, <code>/copies/{id}/history</code> <span class="rq">R3</span></li>
+    <li>API <b>phiếu nhập / thanh lý</b> <code>/stock-receipts</code> (tự sinh bản sao + mã vạch, cập nhật số đếm trong cùng transaction) <span class="rq">R3</span></li>
+    <li>API <code>POST /copies/labels</code> (dữ liệu in nhãn mã vạch)</li>
+    <li>Tìm kiếm không dấu (<code>unaccent</code> + <code>pg_trgm</code>) <span class="opt">Nên có</span></li>
+    <li>API <code>/reports/dashboard</code>, <code>/reports/top-books</code> <span class="opt">Nên có</span></li>
+  </ul>
+
+  <div class="sub">Môn Front end</div>
+  <ul class="check">
+    <li>Trang chủ, trang Tìm kiếm có bộ lọc, trang Chi tiết sách (số bản sẵn sàng, vị trí kệ)</li>
+    <li>Admin: Quản lý đầu sách + danh mục</li>
+    <li>Admin: <b>Quản lý bản sao</b> (trạng thái, kệ, tình trạng, lịch sử mượn) <span class="rq">R3</span></li>
+    <li>Admin: <b>Phiếu nhập / thanh lý</b> <span class="rq">R3</span></li>
+    <li><b>In nhãn mã vạch</b> (<code>BarcodeLabel</code> dùng JsBarcode, in nhiều nhãn một trang A4)</li>
+    <li>Dashboard có biểu đồ (Recharts) <span class="opt">Nên có</span></li>
+    <li>Kiểm tra giao diện co giãn trên điện thoại</li>
+  </ul>
+
+  <div class="sub">Môn PTPM hướng đối tượng</div>
+  <ul class="check">
+    <li>Đặc tả UC4 (tìm sách), UC10, UC11 (bản sao &amp; nhãn), UC12 (phiếu nhập / thanh lý)</li>
+    <li>Sơ đồ tuần tự: lập phiếu nhập → sinh bản sao + mã vạch</li>
+    <li>Sơ đồ trạng thái bản sao sách; phần sơ đồ lớp <code>Book</code>, <code>BookCopy</code>, <code>Author</code>, <code>Category</code>, <code>Shelf</code></li>
+    <li>Viết phần giải thích Repository, CQRS / Mediator, Chain of Responsibility, Factory Method trong báo cáo</li>
+  </ul>
+</section>
+
+<!-- ================= KIM NGÂN ================= -->
+<section class="person ng" data-who="ng">
+  <h2>👩‍🔬 Kim Ngân <span class="pill">Phụ trách chính: PTPM hướng đối tượng</span></h2>
+  <div class="progress"><span class="pct">0%</span><div class="bar"><i></i></div></div>
+
+  <div class="sub">Việc chung cho cả nhóm (tuần 1–2)</div>
+  <ul class="check">
+    <li>Vẽ lại sơ đồ Use Case tổng quát bằng StarUML / draw.io (đúng ký hiệu UML)</li>
+    <li>Vẽ lại sơ đồ lớp tổng quát và sơ đồ hoạt động</li>
+    <li>Lập <b>bảng đối chiếu đề bài R1–R6</b> → use case → lớp → API cho báo cáo</li>
+    <li>Rà lại các quy tắc BR-xx, ghi câu hỏi cần hỏi giảng viên</li>
+    <li>Gom báo cáo cả 3 môn, thống nhất định dạng</li>
+  </ul>
+
+  <div class="sub">Môn Back end</div>
+  <ul class="check">
+    <li>Cây kế thừa <code>User</code> → <code>Reader</code>, <code>Staff</code> → <code>Librarian</code>, <code>Admin</code> (lưu chung bảng <code>users</code>)</li>
+    <li>API <code>/auth/*</code>: đăng nhập, refresh, đăng xuất, quên / đặt lại mật khẩu; <code>/me</code></li>
+    <li>API <b>bạn đọc</b> <code>/readers</code>: tạo, sửa, xem chi tiết (thẻ, đang giữ x/5, phạt)</li>
+    <li>Domain <b>thẻ</b>: <code>LibraryCard</code> + State pattern <code>ICardState</code> (Active, Expired, Locked, Revoked) <span class="rq">R6</span></li>
+    <li><b><code>QrTokenService</code></b>: tạo và kiểm tra token có chữ ký HMAC-SHA256, có phiên bản và hạn dùng <span class="rq">R6</span></li>
+    <li>API thẻ: cấp, <b>gia hạn</b> +12 tháng, <b>cấp lại</b> (vô hiệu QR cũ), khóa / mở khóa / hủy, lịch sử <code>card_events</code> <span class="rq">R6</span></li>
+    <li>API <b><code>POST /cards/verify</code></b> (dùng ở quầy) và <code>/me/card</code>, <code>/me/card/qr.png</code> (QRCoder) <span class="rq">R6</span></li>
+    <li>API in thẻ PDF <code>/cards/{id}/print</code> (QuestPDF)</li>
+    <li><b><code>CardExpiryJob</code></b>: thẻ quá hạn → Expired mỗi ngày <span class="rq">R6</span></li>
+    <li>API <code>/configs</code>, <code>/users/staff</code></li>
+    <li>Thông báo web + email (sắp đến hạn, quá hạn, thẻ sắp hết hạn) <span class="opt">Nên có</span></li>
+  </ul>
+
+  <div class="sub">Môn Front end</div>
+  <ul class="check">
+    <li>Đăng nhập, Quên mật khẩu, Đặt lại mật khẩu</li>
+    <li>Component dùng chung <b><code>QrScanner</code></b> (html5-qrcode, webcam + ô nhập tay dự phòng) — Ái Nhân dùng ở quầy <span class="rq">R6</span></li>
+    <li>Trang <b>Thẻ của tôi</b>: QR lớn, số thẻ, hạn, “còn N ngày”, tải PNG; thẻ hết hạn / khóa hiển thị khác <span class="rq">R6</span></li>
+    <li>Admin: <b>Bạn đọc &amp; thẻ</b> — cấp, gia hạn, cấp lại, khóa, in thẻ, xem lịch sử thẻ <span class="rq">R6</span></li>
+    <li>Màn hình <b>Kiểm tra thẻ</b>: quét QR → Hợp lệ / Hết hạn / Bị khóa / QR cũ (4 màu)</li>
+    <li>Admin: Tài khoản thủ thư, Cấu hình (hạn mức 5, phí 1.000đ, hạn thẻ 12 tháng)</li>
+    <li>Chuông thông báo <span class="opt">Nên có</span></li>
+  </ul>
+
+  <div class="sub">Môn PTPM hướng đối tượng</div>
+  <ul class="check">
+    <li>Đặc tả UC1, UC2, UC3 (quét &amp; xác thực QR), UC13 (cấp thẻ), UC14 (gia hạn / cấp lại / khóa), UC16, UC17</li>
+    <li>Sơ đồ tuần tự: cấp / gia hạn thẻ QR; sơ đồ <b>trạng thái thẻ</b></li>
+    <li>Chương giải thích 4 tính chất hướng đối tượng (ví dụ chính: cây <code>User</code> và State của thẻ)</li>
+    <li>Chương giải thích State pattern, Observer và SOLID</li>
+    <li>Unit test: chuyển trạng thái thẻ (gia hạn thẻ hết hạn, khóa, hủy), QR sai chữ ký / QR cũ / QR hết hạn</li>
+    <li>Đối chiếu sơ đồ lớp với code trước khi nộp</li>
+  </ul>
+</section>
+
+<!-- ================= LỊCH ================= -->
+<section>
+  <h2>📅 Lịch 6 tuần &amp; các mốc</h2>
+  <div class="lock">🔒 <b>Cuối tuần 1 chốt thiết kế CSDL và danh sách API.</b> Sau mốc này, ai muốn đổi bảng hay API phải báo cả nhóm và cập nhật spec. <b>Hết tuần 4 phải chạy được đủ 6 ý R1–R6</b>; tuần 5 mới làm phần Nên có.</div>
+  <table>
+    <tr><th>Tuần</th><th class="c-an">Ái Nhân</th><th class="c-my">Diễm My</th><th class="c-ng">Kim Ngân</th><th>Mốc chung</th></tr>
+    <tr><td>1</td><td>Khung solution, CSDL, dữ liệu mẫu</td><td>Khung Front end, layout, axiosClient</td><td>Use Case + sơ đồ lớp bản 1, bảng R1–R6</td><td>Chốt CSDL + API</td></tr>
+    <tr><td>2</td><td>Domain mượn / trả / phạt + unit test</td><td>API đầu sách, danh mục; trang tìm kiếm</td><td>Đăng nhập; Domain thẻ + QrTokenService + test</td><td>Đăng nhập được, xem được sách</td></tr>
+    <tr><td>3</td><td>API checkout (tối đa 5 cuốn) + Quầy mượn</td><td>Bản sao, phiếu nhập, mã vạch</td><td>API thẻ + verify, QrScanner, Thẻ của tôi</td><td>Quét QR thẻ → mượn sách tại quầy</td></tr>
+    <tr><td>4</td><td>Trả sách + phạt trễ, Quầy trả, Thu phạt, Sách đang mượn</td><td>In nhãn mã vạch, thanh lý, lịch sử bản sao</td><td>Gia hạn / cấp lại / khóa thẻ, in thẻ, CardExpiryJob</td><td><b>Demo đủ R1–R6</b></td></tr>
+    <tr><td>5</td><td>Đặt trực tuyến, gia hạn sách (Nên có)</td><td>Dashboard, tìm không dấu (Nên có)</td><td>Thông báo web + email (Nên có)</td><td>Sửa lỗi, test ca đặc biệt</td></tr>
+    <tr><td>6</td><td>Báo cáo môn Back end</td><td>Báo cáo môn Front end</td><td>Gom báo cáo + báo cáo môn hướng đối tượng</td><td>Slide, video demo, tập bảo vệ</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>🎬 Kịch bản demo (bám đúng đề)</h2>
+  <ol>
+    <li><b>R3</b> — Thủ thư lập phiếu nhập 3 bản sao “Clean Code” → in nhãn mã vạch.</li>
+    <li><b>R6</b> — Thủ thư cấp thẻ cho bạn đọc A → A đăng nhập, mở “Thẻ của tôi” thấy QR và hạn 12 tháng.</li>
+    <li><b>R1, R4</b> — Tại quầy quét QR của A, quét 5 cuốn → mượn thành công; quét cuốn thứ 6 → báo lỗi BR-21 “tối đa 5 cuốn”.</li>
+    <li><b>R2, R5</b> — Chỉnh ngày giả lập trễ 3 ngày, trả 1 cuốn → phạt 3.000đ → A không mượn được nữa cho đến khi thủ thư bấm “Đã thu”.</li>
+    <li><b>R6</b> — Chỉnh ngày qua hạn thẻ → chạy CardExpiryJob → quét QR báo “Thẻ hết hạn” → gia hạn thẻ → QR mới dùng được, QR cũ bị từ chối.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>🤝 Quy tắc làm việc chung</h2>
+  <ul>
+    <li><b>Mỗi chức năng một nhánh Git</b>, ví dụ <code>feature/circulation-checkout</code>. Gộp bằng Pull Request, có ít nhất 1 bạn khác xem qua.</li>
+    <li><b>Đổi bảng CSDL hoặc API</b> phải báo trong nhóm trước và cập nhật lại spec.</li>
+    <li><b>Họp 2 buổi mỗi tuần</b>, khoảng 30 phút: đã làm gì, sắp làm gì, đang vướng gì.</li>
+    <li><b>Báo cáo mỗi môn</b> lấy nội dung từ phần của cả 3 người; người phụ trách chính của môn gom lại và viết phần tổng quan.</li>
+    <li><b>Commit đều đặn</b>: lịch sử commit là bằng chứng đóng góp của mỗi người.</li>
+  </ul>
+</section>
+
+<footer>Phân công v2.1 (bám theo đề bài) · Có góp ý thì ghi lại và báo trong buổi họp gần nhất để cả nhóm chốt.</footer>
+</main>
+
+<script>
+  const KEY = 'unilib-phancong-v21';
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+  document.querySelectorAll('section.person').forEach(sec => {
+    const who = sec.dataset.who;
+    const items = [...sec.querySelectorAll('ul.check li')];
+    const update = () => {
+      const done = items.filter(li => li.querySelector('input').checked).length;
+      const pct = Math.round(done * 100 / items.length);
+      sec.querySelector('.pct').textContent = pct + '% hoàn thành (' + done + '/' + items.length + ' việc)';
+      sec.querySelector('.bar > i').style.width = pct + '%';
+    };
+    items.forEach((li, i) => {
+      const id = who + '-' + i;
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !!saved[id];
+      li.classList.toggle('done', cb.checked);
+      cb.addEventListener('change', () => {
+        saved[id] = cb.checked; persist();
+        li.classList.toggle('done', cb.checked); update();
+      });
+      li.prepend(cb);
+    });
+    update();
+  });
+</script>
+</body>
+</html>

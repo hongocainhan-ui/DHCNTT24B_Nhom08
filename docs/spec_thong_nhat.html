@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UniLib — Đặc tả nghiệp vụ &amp; kỹ thuật v2.1 (Back end · Front end · OOAD)</title>
+<style>
+  :root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1f;--mute:#5f6368;--line:#e3e3df;--acc:#1f5fbf;--ok:#1e7a46;--warn:#a15c00;--bad:#b3261e;--code:#f1f1ee}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+  nav{position:fixed;top:0;left:0;bottom:0;width:270px;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:20px 16px}
+  nav h1{font-size:16px;margin:0 0 4px}
+  nav .v{color:var(--mute);font-size:12px;margin-bottom:14px}
+  nav a{display:block;color:var(--ink);text-decoration:none;padding:4px 8px;border-radius:6px;font-size:13.5px}
+  nav a:hover{background:var(--code)}
+  nav .g{margin:12px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+  main{margin-left:270px;padding:32px 48px 80px;max-width:1180px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px 28px;margin-bottom:24px}
+  h2{margin:0 0 12px;font-size:22px}
+  h3{margin:22px 0 8px;font-size:17px}
+  h4{margin:16px 0 6px;font-size:15px}
+  table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+  th{background:#fafaf8}
+  code{background:var(--code);padding:1px 5px;border-radius:4px;font:12.5px Consolas,monospace}
+  pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;font:12.5px/1.5 Consolas,monospace;white-space:pre-wrap}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);margin-right:4px;white-space:nowrap}
+  .must{color:var(--ok);border-color:#b7dcc5;background:#eef8f1}
+  .should{color:var(--warn);border-color:#ecd3a8;background:#fdf6ea}
+  .skip{color:var(--bad);border-color:#efc2bf;background:#fdf0ef}
+  .m{font-weight:600}
+  .note{border-left:4px solid var(--acc);background:#f1f5fc;padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0}
+  .req{border:2px solid var(--acc);background:#f1f5fc;border-radius:10px;padding:14px 18px;margin:6px 0 14px;font-size:15.5px}
+  .diagram{border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0 18px;overflow:auto;background:#fff}
+  .diagram pre.mermaid{background:none;padding:0;margin:0;white-space:pre;text-align:center}
+  .GET{color:#1e7a46}.POST{color:#1f5fbf}.PUT,.PATCH{color:#a15c00}.DELETE{color:#b3261e}
+  td.mth{font-weight:700;font-family:Consolas,monospace;width:70px}
+  @media (max-width:900px){nav{display:none}main{margin-left:0;padding:16px}}
+  @page{size:A4;margin:12mm 10mm}
+  @media print{
+    body{background:#fff;font-size:12px}
+    nav{display:none} main{margin:0;padding:0;max-width:none}
+    section{border:none;padding:0 0 6px;margin:0 0 14px;break-before:page}
+    section:first-of-type{break-before:auto}
+    tr,.diagram{break-inside:avoid}
+    .diagram{border:none;padding:0;overflow:hidden}
+    h2,h3,h4{break-after:avoid}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<nav>
+  <h1>UniLib — Spec v2.1</h1>
+  <div class="v">Bám theo đề bài · thay thế v2.0</div>
+  <div class="g">Chung</div>
+  <a href="#s0">0. Đề bài &amp; đối chiếu</a>
+  <a href="#s1">1. Phạm vi</a>
+  <a href="#s2">2. Công nghệ</a>
+  <a href="#s3">3. Quy tắc nghiệp vụ</a>
+  <div class="g">Môn PTPM hướng đối tượng</div>
+  <a href="#s4">4. Use Case</a>
+  <a href="#s5">5. Sơ đồ lớp</a>
+  <a href="#s6">6. Sơ đồ tuần tự</a>
+  <a href="#s7">7. Sơ đồ trạng thái</a>
+  <a href="#s8">8. Sơ đồ hoạt động</a>
+  <a href="#s9">9. Design pattern &amp; SOLID</a>
+  <div class="g">Môn Back end</div>
+  <a href="#s10">10. Kiến trúc Back end</a>
+  <a href="#s11">11. Cơ sở dữ liệu</a>
+  <a href="#s12">12. API</a>
+  <a href="#s13">13. Tác vụ chạy ngầm</a>
+  <div class="g">Môn Front end</div>
+  <a href="#s14">14. Màn hình &amp; Front end</a>
+  <div class="g">Tổ chức</div>
+  <a href="#s15">15. Phân công</a>
+</nav>
+
+<main>
+
+<!-- ============ 0 ============ -->
+<section id="s0">
+<h2>0. Đề bài &amp; đối chiếu yêu cầu</h2>
+<div class="req">“Xây dựng hệ thống cho <b>bạn đọc mượn, trả sách</b> và <b>thủ thư quản lý các bản sao sách</b>. Mỗi bạn đọc <b>mượn tối đa 5 cuốn</b>, <b>trả trễ bị tính phạt</b>; <b>thẻ bạn đọc dùng mã QR có thời hạn</b>.”</div>
+<p>Bảng dưới đây cho biết mỗi ý của đề được đáp ứng ở đâu trong tài liệu. Khi bảo vệ, dùng bảng này để chứng minh hệ thống làm đủ đề.</p>
+<table>
+<tr><th>#</th><th>Yêu cầu của đề</th><th>Quy tắc</th><th>Use case</th><th>Lớp / bảng chính</th><th>API chính</th></tr>
+<tr><td>R1</td><td>Bạn đọc mượn sách</td><td>BR-20 → BR-26</td><td>UC5, UC6</td><td><code>LoanRequest</code>, <code>LoanItem</code></td><td><code>POST /circulation/checkout</code></td></tr>
+<tr><td>R2</td><td>Bạn đọc trả sách</td><td>BR-30, BR-33</td><td>UC7</td><td><code>LoanItem</code>, <code>BookCopy</code></td><td><code>POST /loan-items/{id}/return</code></td></tr>
+<tr><td>R3</td><td>Thủ thư quản lý các bản sao sách</td><td>BR-10 → BR-15</td><td>UC10, UC11, UC12</td><td><code>Book</code>, <code>BookCopy</code>, <code>StockReceipt</code></td><td><code>/books</code>, <code>/copies</code>, <code>/stock-receipts</code></td></tr>
+<tr><td>R4</td><td>Mỗi bạn đọc mượn tối đa 5 cuốn</td><td>BR-21</td><td>UC5, UC6</td><td><code>Reader.CanBorrow()</code></td><td>Kiểm tra trong <code>checkout</code> và <code>POST /loans</code></td></tr>
+<tr><td>R5</td><td>Trả trễ bị tính phạt</td><td>BR-31, BR-34</td><td>UC7, UC8</td><td><code>Fine</code>, <code>FineCalculator</code>, <code>LateFeeStrategy</code></td><td><code>/fines</code></td></tr>
+<tr><td>R6</td><td>Thẻ bạn đọc dùng mã QR có thời hạn</td><td>BR-40 → BR-46</td><td>UC2, UC3, UC13, UC14</td><td><code>LibraryCard</code>, <code>ICardState</code>, <code>QrTokenService</code></td><td><code>/cards/*</code>, <code>POST /cards/verify</code></td></tr>
+</table>
+<h3>Thay đổi so với v2.0</h3>
+<ul>
+<li><b>Hạn mức</b>: mọi bạn đọc tối đa <b>5 cuốn</b> (trước đây 3 / 8 theo loại bạn đọc). Bỏ phân loại Sinh viên / Học sinh / Giảng viên trong nghiệp vụ.</li>
+<li><b>Thêm thẻ QR có thời hạn</b>: bảng <code>library_cards</code>, mã QR có chữ ký số, quét QR tại quầy, gia hạn / cấp lại / khóa thẻ, job tự hết hạn.</li>
+<li><b>Thêm mượn trực tiếp tại quầy</b> (quét QR thẻ + quét mã vạch sách). Đây là luồng chính; đặt mượn trực tuyến chuyển xuống mức <i>Nên có</i>.</li>
+<li><b>Bỏ khỏi phạm vi</b>: đặt chờ, đánh giá sách, ticket hỗ trợ, FAQ, tin tức, nhập Excel, OTP, SMS / Zalo.</li>
+<li><b>Gia hạn</b> chuyển xuống <i>Nên có</i>, duyệt ngay (không cần job chờ 3 giờ vì không còn đặt chờ).</li>
+<li><b>Đa hình</b> trong thiết kế chuyển sang <b>State pattern của thẻ</b> và <b>Strategy tính phạt</b>.</li>
+</ul>
+</section>
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+<h2>1. Phạm vi</h2>
+<p><b>UniLib</b> là hệ thống quản lý mượn trả cho <b>một thư viện trường</b>. Có 3 vai trò: <b>Bạn đọc</b>, <b>Thủ thư</b>, <b>Quản trị viên</b>. Sách được mượn và trả <b>tại quầy</b>; thủ thư nhận diện bạn đọc bằng cách <b>quét mã QR trên thẻ</b>. Giao diện tiếng Việt.</p>
+<table>
+<tr><th style="width:140px">Mức</th><th>Chức năng</th></tr>
+<tr><td><span class="tag must">Bắt buộc</span><br><small>= đúng đề</small></td><td>
+Đăng nhập, phân quyền ·
+<b>Thẻ bạn đọc QR có thời hạn</b>: cấp, xem, in, gia hạn, cấp lại, khóa, tự hết hạn ·
+<b>Mượn tại quầy</b>: quét QR thẻ + quét mã vạch sách, kiểm tra <b>tối đa 5 cuốn</b> ·
+<b>Trả sách</b> + <b>tính phạt trễ</b> · Thu phạt ·
+<b>Quản lý đầu sách, bản sao, danh mục, phiếu nhập/thanh lý</b>, in nhãn mã vạch ·
+Tìm kiếm sách · “Sách đang mượn của tôi”, “Tiền phạt của tôi”</td></tr>
+<tr><td><span class="tag should">Nên có</span><br><small>điểm cộng</small></td><td>Đặt mượn trực tuyến rồi đến quầy nhận · Gia hạn (+7 ngày, tối đa 2 lần) · Thông báo trên web + email (sắp đến hạn, quá hạn, thẻ sắp hết hạn) · Dashboard thống kê · Bồi thường sách hư / mất · Tìm kiếm không dấu</td></tr>
+<tr><td><span class="tag skip">Không làm</span></td><td>Đặt chờ · Đánh giá sách · Ticket hỗ trợ, FAQ, tin tức · Nhập Excel · OTP · SMS, Zalo · Đa ngôn ngữ</td></tr>
+</table>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+<h2>2. Công nghệ</h2>
+<table>
+<tr><th>Phần</th><th>Công nghệ</th></tr>
+<tr><td>Back end</td><td>.NET 10 ASP.NET Core Web API · Clean Architecture 4 tầng · CQRS + MediatR · FluentValidation · EF Core 10 + Npgsql · Mapster · JWT + Refresh Token · Hangfire · <b>QRCoder</b> (tạo ảnh QR) · QuestPDF (in thẻ, nhãn mã vạch) · Swagger</td></tr>
+<tr><td>Cơ sở dữ liệu</td><td>PostgreSQL 17 (+ <code>unaccent</code>, <code>pg_trgm</code> nếu làm tìm kiếm không dấu)</td></tr>
+<tr><td>Front end</td><td>React 19 + TypeScript + Vite · Tailwind CSS v4 + shadcn/ui · Axios · TanStack Query v5 · Zustand · React Hook Form + Zod · React Router v7 · <b>html5-qrcode</b> (quét QR và mã vạch bằng webcam) · <b>JsBarcode</b> (vẽ nhãn mã vạch) · Recharts</td></tr>
+<tr><td>UML</td><td>Mermaid (trong file này) — vẽ lại bằng StarUML / draw.io khi đưa vào báo cáo</td></tr>
+<tr><td>Làm việc nhóm</td><td>GitHub (nhánh + Pull Request) · Postman · Trello/Notion</td></tr>
+</table>
+<div class="note">Không có máy quét? Webcam laptop + <code>html5-qrcode</code> đọc được cả mã QR thẻ và mã vạch Code128 trên nhãn sách. Ô nhập tay luôn có sẵn để demo dự phòng.</div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+<h2>3. Quy tắc nghiệp vụ</h2>
+<p>Mỗi quy tắc có mã <b>BR-xx</b>. Code, test và báo cáo phải trích đúng mã. Các con số đều lưu trong bảng <code>system_configs</code> để đổi mà không sửa code.</p>
+
+<h3>3.1 Tài khoản</h3>
+<table>
+<tr><th>Mã</th><th>Quy tắc</th></tr>
+<tr><td>BR-01</td><td>Có 3 vai trò: <b>Bạn đọc</b>, <b>Thủ thư</b>, <b>Quản trị viên</b>. Quản trị viên tạo tài khoản Thủ thư.</td></tr>
+<tr><td>BR-02</td><td>Thủ thư tạo hồ sơ bạn đọc (họ tên, mã SV/GV, email, SĐT, ảnh) — hoặc bạn đọc tự đăng ký rồi đến quầy để được cấp thẻ. Mã bạn đọc và email không trùng.</td></tr>
+<tr><td>BR-03</td><td>Quên mật khẩu: gửi link đặt lại qua email, link hết hạn sau 30 phút.</td></tr>
+</table>
+
+<h3>3.2 Thẻ bạn đọc QR có thời hạn <span class="tag must">đề bài R6</span></h3>
+<table>
+<tr><th>Mã</th><th>Quy tắc</th></tr>
+<tr><td>BR-40</td><td>Mỗi bạn đọc có <b>tối đa 1 thẻ hiệu lực</b>. Thẻ có số thẻ dạng <code>LC-2026-000123</code>, <b>ngày cấp</b> và <b>ngày hết hạn</b> (mặc định 12 tháng kể từ ngày cấp).</td></tr>
+<tr><td>BR-41</td><td>Trạng thái thẻ: <b>Hoạt động</b> · <b>Hết hạn</b> · <b>Bị khóa</b> · <b>Đã hủy</b>. Chỉ thẻ Hoạt động và còn hạn mới được mượn, đặt mượn, gia hạn sách.</td></tr>
+<tr><td>BR-42</td><td><b>Nội dung mã QR</b> = token có chữ ký số: <code>ULC1.{số thẻ}.{phiên bản}.{hạn dùng}.{chữ ký HMAC-SHA256}</code>. Không chứa thông tin cá nhân. Người khác không tự tạo được QR hợp lệ vì không có khóa bí mật của server.</td></tr>
+<tr><td>BR-43</td><td><b>Quét QR</b> hợp lệ khi đủ 4 điều kiện: chữ ký đúng · thẻ tồn tại · phiên bản trong QR = phiên bản hiện tại của thẻ · thẻ Hoạt động và chưa quá ngày hết hạn. Sai bất kỳ điều kiện nào → báo lý do cụ thể (QR giả, QR cũ, thẻ hết hạn, thẻ bị khóa).</td></tr>
+<tr><td>BR-44</td><td><b>Gia hạn thẻ</b> (thủ thư thực hiện): ngày hết hạn mới = max(hôm nay, ngày hết hạn cũ) + 12 tháng. Thẻ đang Hết hạn sẽ trở lại Hoạt động. Mã QR được tạo lại.</td></tr>
+<tr><td>BR-45</td><td><b>Cấp lại thẻ</b> (mất thẻ / lộ QR): tăng phiên bản → <b>mọi mã QR cũ lập tức vô hiệu</b>; số thẻ và hạn giữ nguyên. <b>Khóa thẻ</b>: tạm thời, mở khóa được. <b>Hủy thẻ</b>: vĩnh viễn, cần cấp thẻ mới.</td></tr>
+<tr><td>BR-46</td><td>Job chạy mỗi ngày: thẻ quá ngày hết hạn → <b>Hết hạn</b>. Gửi nhắc bạn đọc trước 7 ngày khi thẻ sắp hết hạn <span class="tag should">Nên có</span>.</td></tr>
+</table>
+
+<h3>3.3 Sách &amp; bản sao <span class="tag must">đề bài R3</span></h3>
+<table>
+<tr><th>Mã</th><th>Quy tắc</th></tr>
+<tr><td>BR-10</td><td>Quản lý theo <b>đầu sách</b> (<code>books</code>) và <b>bản sao</b> (<code>book_copies</code>). Mỗi bản sao có <b>mã vạch riêng</b> (<code>TL-000045-03</code>), vị trí kệ và tình trạng.</td></tr>
+<tr><td>BR-11</td><td>Trường bắt buộc của đầu sách: tên sách, ít nhất 1 tác giả, thể loại, giá bìa. Mã sách tự sinh <code>TL-000123</code>. Kiểm tra trùng theo mã sách và ISBN.</td></tr>
+<tr><td>BR-12</td><td>Thêm bản sao chỉ qua <b>phiếu nhập</b> (hệ thống tự sinh mã vạch, in nhãn). Loại bỏ bản sao chỉ qua <b>phiếu thanh lý</b>. Không sửa số lượng trực tiếp.</td></tr>
+<tr><td>BR-13</td><td><code>book_copies</code> là nguồn dữ liệu chuẩn. Các số đếm trong <code>books</code> (tổng, sẵn sàng, đang mượn, hỏng/mất) là cache, cập nhật trong <b>cùng transaction</b>.</td></tr>
+<tr><td>BR-14</td><td>Không xóa cứng sách đã từng được mượn: chỉ ẩn (<code>is_active = false</code>).</td></tr>
+<tr><td>BR-15</td><td>Thủ thư sửa được kệ và tình trạng của từng bản sao. Bản sao đang được mượn không được thanh lý.</td></tr>
+</table>
+
+<h3>3.4 Mượn sách <span class="tag must">đề bài R1, R4</span></h3>
+<table>
+<tr><th>Mã</th><th>Quy tắc</th></tr>
+<tr><td>BR-20</td><td><b>Mượn tại quầy (luồng chính)</b>: thủ thư quét QR thẻ → hệ thống kiểm tra thẻ (BR-43) và hiển thị số sách đang giữ → quét mã vạch từng cuốn → xác nhận. Mỗi lần xác nhận tạo một phiếu mượn.</td></tr>
+<tr><td>BR-21</td><td><b>Mỗi bạn đọc giữ tối đa 5 cuốn cùng lúc.</b> Số đang giữ = số cuốn đang mượn + số cuốn đang được giữ chỗ chờ nhận (nếu có đặt trực tuyến). Điều kiện: <code>đang giữ + số cuốn mới ≤ 5</code>. Ví dụ đang giữ 3 thì chỉ mượn thêm được 2.</td></tr>
+<tr><td>BR-22</td><td>Điều kiện mượn khác: thẻ hợp lệ (BR-43) · <b>không có sách quá hạn</b> chưa trả · <b>không có tiền phạt chưa nộp</b> · bản sao đang ở trạng thái Sẵn sàng · không mượn 2 bản của cùng một đầu sách.</td></tr>
+<tr><td>BR-23</td><td>Ngày mượn = hôm nay; <b>hạn trả = ngày mượn + 14 ngày</b>. Phiếu mượn in/hiển thị hạn trả cho từng cuốn.</td></tr>
+<tr><td>BR-24</td><td><span class="tag should">Nên có</span> <b>Đặt mượn trực tuyến</b>: bạn đọc chọn sách trên web → hệ thống kiểm tra BR-21, BR-22 → giữ bản sao, phiếu ở trạng thái <b>Chờ nhận</b>. Bạn đọc tự hủy được trong 3 giờ.</td></tr>
+<tr><td>BR-25</td><td><span class="tag should">Nên có</span> Giữ sách đến <b>hết ngày hẹn nhận + 24 giờ</b>; quá hạn → phiếu <b>Quá hạn lấy</b>, bản sao về Sẵn sàng.</td></tr>
+<tr><td>BR-26</td><td><span class="tag should">Nên có</span> Khi bạn đọc đến quầy nhận sách đặt trước: thủ thư quét QR thẻ → chọn phiếu Chờ nhận → xác nhận giao → <b>Đang mượn</b>, hạn trả tính từ hôm giao.</td></tr>
+</table>
+
+<h3>3.5 Trả sách &amp; tiền phạt <span class="tag must">đề bài R2, R5</span></h3>
+<table>
+<tr><th>Mã</th><th>Quy tắc</th></tr>
+<tr><td>BR-30</td><td>Thủ thư quét mã vạch cuốn sách trả (không bắt buộc quét thẻ). Hệ thống hiển thị người mượn, hạn trả, số ngày trễ và <b>tiền phạt dự kiến</b> trước khi xác nhận.</td></tr>
+<tr><td>BR-31</td><td><b>Phạt trả trễ</b> = số ngày trễ × <b>1.000đ</b> cho mỗi cuốn. Số ngày trễ = max(0, ngày trả − hạn trả). Trả đúng hoặc trước hạn = 0đ.</td></tr>
+<tr><td>BR-32</td><td><span class="tag should">Nên có</span> <b>Bồi thường</b> khi sách hư/mất = giá bìa × tỷ lệ: hư nhẹ 50% · hư nặng hoặc mất 100%. Cộng thêm vào phạt trễ (nếu có).</td></tr>
+<tr><td>BR-33</td><td>Sau khi trả: bản sao về <b>Sẵn sàng</b> (nếu hư nặng / mất → <b>Loại khỏi lưu thông</b>). Phiếu mượn chuyển <b>Đã trả</b> khi trả hết mọi cuốn; còn cuốn chưa trả thì vẫn Đang mượn.</td></tr>
+<tr><td>BR-34</td><td>Mỗi khoản phạt là một bản ghi <code>fines</code> trạng thái <b>Chưa nộp</b>. Bạn đọc nộp tiền mặt tại quầy, thủ thư bấm “Đã thu”. Còn khoản Chưa nộp thì <b>không được mượn</b> (BR-22).</td></tr>
+<tr><td>BR-35</td><td>Thẻ hết hạn hoặc bị khóa <b>vẫn trả sách được</b> và vẫn bị tính phạt bình thường — chỉ chặn việc mượn mới.</td></tr>
+</table>
+
+<h3>3.6 Gia hạn sách <span class="tag should">Nên có</span></h3>
+<table>
+<tr><th>Mã</th><th>Quy tắc</th></tr>
+<tr><td>BR-50</td><td>Bạn đọc tự gia hạn từng cuốn ở trang “Sách đang mượn”. Mỗi lần <b>+7 ngày</b>, tối đa <b>2 lần</b>/cuốn.</td></tr>
+<tr><td>BR-51</td><td>Điều kiện: cuốn đó chưa quá hạn · thẻ hợp lệ · không có tiền phạt chưa nộp. Đủ điều kiện → duyệt ngay.</td></tr>
+</table>
+
+<h3>3.7 Thông báo <span class="tag should">Nên có</span></h3>
+<table>
+<tr><th>Mã</th><th>Quy tắc</th></tr>
+<tr><td>BR-60</td><td>Sự kiện có thông báo: sắp đến hạn trả (trước 2 ngày) · đã quá hạn · có khoản phạt mới · thẻ sắp hết hạn (trước 7 ngày) · thẻ bị khóa / cấp lại.</td></tr>
+<tr><td>BR-61</td><td>Kênh: <b>Web</b> (chuông thông báo) và <b>Email</b>. Bạn đọc bật/tắt email theo từng loại.</td></tr>
+</table>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+<h2>4. Sơ đồ Use Case</h2>
+<div class="diagram"><pre class="mermaid">
+flowchart LR
+  DG(["👤 Bạn đọc"])
+  TT(["👤 Thủ thư"])
+  QT(["👤 Quản trị viên"])
+  JOB(["⏱ Hệ thống<br/>(job định kỳ)"])
+  subgraph HT["Hệ thống UniLib"]
+    UC1(["UC1 Đăng nhập / Quên mật khẩu"])
+    UC2(["UC2 Xem &amp; tải thẻ QR"])
+    UC3(["UC3 Quét &amp; xác thực thẻ QR"])
+    UC4(["UC4 Tìm kiếm sách"])
+    UC5(["UC5 Mượn sách tại quầy"])
+    UC6(["UC6 Đặt mượn trực tuyến *"])
+    UC7(["UC7 Trả sách"])
+    UC8(["UC8 Tính &amp; thu tiền phạt"])
+    UC9(["UC9 Xem sách đang mượn / phạt / gia hạn *"])
+    UC10(["UC10 Quản lý đầu sách &amp; danh mục"])
+    UC11(["UC11 Quản lý bản sao &amp; in nhãn mã vạch"])
+    UC12(["UC12 Lập phiếu nhập / thanh lý"])
+    UC13(["UC13 Quản lý bạn đọc &amp; cấp thẻ"])
+    UC14(["UC14 Gia hạn / cấp lại / khóa thẻ"])
+    UC15(["UC15 Xem thống kê *"])
+    UC16(["UC16 Quản lý tài khoản &amp; cấu hình"])
+    UC17(["UC17 Hết hạn thẻ &amp; nhắc hạn trả"])
+  end
+  DG --- UC1 & UC2 & UC4 & UC6 & UC9
+  TT --- UC1 & UC5 & UC7 & UC8 & UC10 & UC11 & UC12 & UC13 & UC14 & UC15
+  QT --- UC1 & UC16 & UC15
+  JOB --- UC17
+  UC5 -. "«include»" .-> UC3
+  UC7 -. "«include»" .-> UC8
+  UC13 -. "«include»" .-> UC14
+</pre></div>
+<p class="note">(*) là chức năng mức <i>Nên có</i>. Mermaid không có ký hiệu Use Case chuẩn; khi đưa vào báo cáo hãy vẽ lại trong StarUML / draw.io (người que, elip, <code>«include»</code>/<code>«extend»</code>). Quản trị viên có thể vẽ kế thừa từ Thủ thư.</p>
+
+<h3>Đặc tả use case chính</h3>
+<table>
+<tr><th style="width:170px">UC5 — Mượn sách tại quầy</th><th></th></tr>
+<tr><td>Tác nhân</td><td>Thủ thư (bạn đọc có mặt tại quầy)</td></tr>
+<tr><td>Tiền điều kiện</td><td>Thủ thư đã đăng nhập; bạn đọc mang thẻ QR (in giấy hoặc trên điện thoại)</td></tr>
+<tr><td>Luồng chính</td><td>1. Thủ thư quét QR thẻ → 2. Hệ thống xác thực thẻ (UC3) và hiển thị: họ tên, ảnh, hạn thẻ, <b>đang giữ x/5 cuốn</b>, phạt chưa nộp → 3. Thủ thư quét mã vạch từng cuốn; hệ thống kiểm tra bản sao Sẵn sàng và hạn mức sau mỗi lần quét → 4. Bấm “Xác nhận mượn” → 5. Hệ thống tạo phiếu mượn, chuyển bản sao sang Đang mượn, hiển thị hạn trả</td></tr>
+<tr><td>Luồng thay thế</td><td>2a. QR giả / QR cũ / thẻ hết hạn / thẻ bị khóa → báo lý do, dừng · 2b. Có sách quá hạn hoặc phạt chưa nộp → báo, dừng · 3a. Quét cuốn thứ 6 (vượt 5) → từ chối cuốn đó (BR-21) · 3b. Bản sao không Sẵn sàng → báo, bỏ qua cuốn đó</td></tr>
+<tr><td>Hậu điều kiện</td><td>Có phiếu mượn trạng thái Đang mượn; số cuốn đang giữ của bạn đọc ≤ 5</td></tr>
+</table>
+<table>
+<tr><th style="width:170px">UC7 — Trả sách</th><th></th></tr>
+<tr><td>Tác nhân</td><td>Thủ thư</td></tr>
+<tr><td>Luồng chính</td><td>1. Quét mã vạch cuốn sách → 2. Hệ thống hiển thị người mượn, hạn trả, số ngày trễ, tiền phạt dự kiến → 3. Thủ thư chọn tình trạng sách → 4. Xác nhận → hệ thống ghi ngày trả, tạo khoản phạt (UC8) nếu có, trả bản sao về kho</td></tr>
+<tr><td>Luồng thay thế</td><td>1a. Mã vạch không thuộc cuốn nào đang được mượn → báo lỗi</td></tr>
+</table>
+<table>
+<tr><th style="width:170px">UC14 — Gia hạn / cấp lại / khóa thẻ</th><th></th></tr>
+<tr><td>Tác nhân</td><td>Thủ thư</td></tr>
+<tr><td>Luồng chính</td><td>1. Tìm bạn đọc (hoặc quét QR) → 2. Chọn thao tác: Gia hạn 12 tháng (BR-44) / Cấp lại (BR-45) / Khóa / Mở khóa / Hủy → 3. Xác nhận → 4. Hệ thống cập nhật thẻ, tạo QR mới nếu cần, ghi lịch sử thao tác</td></tr>
+<tr><td>Luồng thay thế</td><td>2a. Thẻ đã Hủy → chỉ cho phép cấp thẻ mới</td></tr>
+</table>
+<p>Các use case còn lại (UC2, UC3, UC10–13) viết theo cùng mẫu.</p>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+<h2>5. Sơ đồ lớp (tầng Domain)</h2>
+<p>Thể hiện <b>kế thừa</b> (cây <code>User</code>), <b>đa hình</b> (trạng thái thẻ, chiến lược tính phạt), <b>đóng gói</b> (đổi trạng thái chỉ qua phương thức) và <b>trừu tượng</b> (lớp trừu tượng, interface). Code C# trong <code>UniLib.Domain</code> phải khớp sơ đồ.</p>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class User {
+    &lt;&lt;abstract&gt;&gt;
+    #Guid Id
+    #string Email
+    #string FullName
+    #string PasswordHash
+    #AccountStatus Status
+    +ChangePassword(newHash) void
+    +Deactivate() void
+  }
+  class Reader {
+    +string ReaderCode
+    +string Phone
+    +string PhotoUrl
+    +CanBorrow(holding, newCount, hasOverdue, hasUnpaidFine, today) BorrowCheck
+  }
+  class Staff {
+    &lt;&lt;abstract&gt;&gt;
+    +string StaffCode
+  }
+  class Librarian
+  class Admin
+  User <|-- Reader
+  User <|-- Staff
+  Staff <|-- Librarian
+  Staff <|-- Admin
+
+  class LibraryCard {
+    +string CardNo
+    +DateOnly IssuedAt
+    +DateOnly ExpiresAt
+    +int QrVersion
+    -ICardState state
+    +IsUsable(today) bool
+    +Renew(months, today) void
+    +Reissue() void
+    +Lock(reason) void
+    +Unlock() void
+    +Revoke() void
+    +Expire() void
+  }
+  class ICardState {
+    &lt;&lt;interface&gt;&gt;
+    +Name CardStatus
+    +CanBorrow() bool
+    +Renew(card, months, today) void
+    +Lock(card) void
+  }
+  class ActiveState
+  class ExpiredState
+  class LockedState
+  class RevokedState
+  ICardState <|.. ActiveState
+  ICardState <|.. ExpiredState
+  ICardState <|.. LockedState
+  ICardState <|.. RevokedState
+  LibraryCard o-- ICardState
+  Reader "1" --> "0..1" LibraryCard : thẻ hiệu lực
+
+  class QrTokenService {
+    -byte[] secretKey
+    +CreateToken(card) string
+    +Verify(token) QrVerifyResult
+  }
+  QrTokenService ..> LibraryCard
+
+  class Book {
+    +Guid Id
+    +string Code
+    +string Title
+    +string? Isbn
+    +Money CoverPrice
+    +bool IsActive
+    +AvailableQty int
+    +AddCopies(count, shelf) List~BookCopy~
+    +Deactivate() void
+  }
+  class BookCopy {
+    +string Barcode
+    +CopyCondition Condition
+    +CopyStatus Status
+    +Hold() void
+    +Checkout() void
+    +Return(condition) void
+    +Dispose() void
+  }
+  class Author
+  class Category
+  class Shelf
+  Book "1" *-- "1..*" BookCopy
+  Book "*" -- "1..*" Author
+  Book "*" --> "1" Category
+  BookCopy "*" --> "0..1" Shelf
+
+  class LoanRequest {
+    +string Code
+    +LoanChannel Channel
+    +LoanStatus Status
+    +DateTime CreatedAt
+    +Handover(today) void
+    +Cancel(now) void
+    +CloseIfAllReturned() void
+  }
+  class LoanItem {
+    +DateOnly? BorrowDate
+    +DateOnly? DueDate
+    +DateOnly? ReturnDate
+    +int RenewalCount
+    +IsOverdue(today) bool
+    +OverdueDays(today) int
+    +Renew(days, today) void
+    +MarkReturned(date, condition) void
+  }
+  class Fine {
+    +FineType Type
+    +int OverdueDays
+    +Money Amount
+    +bool IsPaid
+    +MarkPaid(staffId, now) void
+  }
+  Reader "1" --> "*" LoanRequest
+  LoanRequest "1" *-- "1..5" LoanItem
+  LoanItem "*" --> "1" BookCopy
+  LoanItem "1" --> "0..2" Fine
+
+  class IFineStrategy {
+    &lt;&lt;interface&gt;&gt;
+    +Calculate(item, copy, condition, today) Fine?
+  }
+  class LateFeeStrategy {
+    -decimal feePerDay
+  }
+  class DamageCompensationStrategy {
+    -decimal minorRate
+    -decimal heavyRate
+  }
+  class FineCalculator {
+    -IEnumerable~IFineStrategy~ strategies
+    +CalculateAll(item, copy, condition, today) List~Fine~
+  }
+  IFineStrategy <|.. LateFeeStrategy
+  IFineStrategy <|.. DamageCompensationStrategy
+  FineCalculator o-- IFineStrategy
+</pre></div>
+
+<h3>Giải thích 4 tính chất hướng đối tượng</h3>
+<table>
+<tr><th>Tính chất</th><th>Thể hiện ở đâu</th></tr>
+<tr><td><b>Trừu tượng</b></td><td><code>User</code>, <code>Staff</code> là lớp trừu tượng; <code>ICardState</code>, <code>IFineStrategy</code> là interface — code gọi qua interface, không cần biết lớp cụ thể.</td></tr>
+<tr><td><b>Kế thừa</b></td><td><code>Reader</code>, <code>Staff</code> kế thừa <code>User</code> (dùng chung email, mật khẩu, trạng thái); <code>Librarian</code>, <code>Admin</code> kế thừa <code>Staff</code>. EF Core lưu cả cây vào bảng <code>users</code> (TPH, cột <code>user_type</code>).</td></tr>
+<tr><td><b>Đa hình</b></td><td><code>card.State.CanBorrow()</code> trả kết quả khác nhau tùy thẻ đang là <code>ActiveState</code>, <code>ExpiredState</code>, <code>LockedState</code> hay <code>RevokedState</code> — không cần <code>if/switch</code> theo trạng thái. Tương tự <code>FineCalculator</code> gọi <code>Calculate()</code> trên từng strategy.</td></tr>
+<tr><td><b>Đóng gói</b></td><td>Không có setter công khai cho trạng thái, hạn thẻ, số lần gia hạn. Chỉ đổi qua phương thức (<code>Renew()</code>, <code>Lock()</code>, <code>Checkout()</code>…), các phương thức này tự kiểm tra quy tắc và ném <code>BusinessRuleException</code> kèm mã BR.</td></tr>
+</table>
+<pre>// Hạn mức 5 cuốn (BR-21) + điều kiện mượn (BR-22) — nằm trong Domain, có unit test
+public class Reader : User {
+    public LibraryCard? Card { get; private set; }
+
+    public BorrowCheck CanBorrow(int holding, int newCount, bool hasOverdue, bool hasUnpaidFine,
+                                 DateOnly today, int maxBooks = 5) {
+        if (Card is null || !Card.IsUsable(today)) return BorrowCheck.Fail("BR-43", "Thẻ không hợp lệ hoặc đã hết hạn.");
+        if (hasOverdue)     return BorrowCheck.Fail("BR-22", "Bạn đọc đang có sách quá hạn.");
+        if (hasUnpaidFine)  return BorrowCheck.Fail("BR-22", "Bạn đọc còn tiền phạt chưa nộp.");
+        if (holding + newCount &gt; maxBooks)
+            return BorrowCheck.Fail("BR-21", $"Chỉ được giữ tối đa {maxBooks} cuốn (đang giữ {holding}).");
+        return BorrowCheck.Ok();
+    }
+}
+
+// State pattern cho thẻ (BR-41, BR-44, BR-45)
+public interface ICardState {
+    CardStatus Name { get; }
+    bool CanBorrow();
+    void Renew(LibraryCard card, int months, DateOnly today);
+    void Lock(LibraryCard card);
+}
+public sealed class ActiveState : ICardState {
+    public CardStatus Name =&gt; CardStatus.Active;
+    public bool CanBorrow() =&gt; true;
+    public void Renew(LibraryCard c, int m, DateOnly today) =&gt; c.ExtendTo(Max(today, c.ExpiresAt).AddMonths(m));
+    public void Lock(LibraryCard c) =&gt; c.SetState(new LockedState());
+}
+public sealed class ExpiredState : ICardState {
+    public CardStatus Name =&gt; CardStatus.Expired;
+    public bool CanBorrow() =&gt; false;
+    public void Renew(LibraryCard c, int m, DateOnly today) { c.ExtendTo(today.AddMonths(m)); c.SetState(new ActiveState()); }
+    public void Lock(LibraryCard c) =&gt; c.SetState(new LockedState());
+}
+public sealed class RevokedState : ICardState {
+    public CardStatus Name =&gt; CardStatus.Revoked;
+    public bool CanBorrow() =&gt; false;
+    public void Renew(LibraryCard c, int m, DateOnly t) =&gt; throw new BusinessRuleException("BR-45", "Thẻ đã hủy, cần cấp thẻ mới.");
+    public void Lock(LibraryCard c) { /* đã hủy, không làm gì */ }
+}
+
+// Phạt trễ (BR-31) — Strategy
+public sealed class LateFeeStrategy(decimal feePerDay = 1000) : IFineStrategy {
+    public Fine? Calculate(LoanItem item, BookCopy copy, CopyCondition cond, DateOnly today) {
+        var days = item.OverdueDays(today);               // max(0, today - DueDate)
+        return days == 0 ? null : Fine.Late(item, days, days * feePerDay);
+    }
+}</pre>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+<h2>6. Sơ đồ tuần tự</h2>
+<h3>6.1 Mượn sách tại quầy bằng thẻ QR (UC5 + UC3)</h3>
+<div class="diagram"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor L as Thủ thư
+  participant FE as React (Quầy mượn)
+  participant API as CirculationController
+  participant QR as QrTokenService
+  participant H as CheckoutHandler
+  participant DB as PostgreSQL
+  L->>FE: Quét QR thẻ bạn đọc (webcam)
+  FE->>API: POST /cards/verify {qrToken}
+  API->>QR: Verify(token)
+  QR->>QR: Kiểm tra chữ ký HMAC
+  QR->>DB: Lấy thẻ theo số thẻ
+  alt Chữ ký sai / phiên bản cũ / thẻ hết hạn / bị khóa
+    API-->>FE: 422 {code: BR-43, lý do}
+    FE-->>L: Báo thẻ không hợp lệ
+  else Thẻ hợp lệ
+    API-->>FE: 200 {reader, cardExpiresAt, holding: 3, max: 5, unpaidFine: 0}
+    loop mỗi cuốn sách
+      L->>FE: Quét mã vạch sách
+      FE->>FE: Kiểm tra tạm: holding + đã quét ≤ 5
+    end
+    L->>FE: Bấm "Xác nhận mượn"
+    FE->>API: POST /circulation/checkout {qrToken, barcodes[]}
+    API->>H: Send(CheckoutCommand)
+    H->>DB: BEGIN, khóa thẻ + các bản sao (FOR UPDATE)
+    H->>H: reader.CanBorrow(holding, n, ...) [BR-21, BR-22]
+    alt Vi phạm
+      H-->>API: Fail(BR-21 / BR-22)
+      API-->>FE: 422 ProblemDetails
+    else Hợp lệ
+      H->>H: copy.Checkout(), dueDate = today + 14
+      H->>DB: Lưu LoanRequest(Borrowing) + LoanItems, COMMIT
+      API-->>FE: 201 {loanCode, items[{title, dueDate}]}
+      FE-->>L: Hiển thị phiếu mượn và hạn trả
+    end
+  end
+</pre></div>
+
+<h3>6.2 Trả sách &amp; tính phạt trễ (UC7 + UC8)</h3>
+<div class="diagram"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor L as Thủ thư
+  participant FE as React (Quầy trả)
+  participant API as CirculationController
+  participant H as ReturnHandler
+  participant FC as FineCalculator
+  participant DB as PostgreSQL
+  L->>FE: Quét mã vạch cuốn sách
+  FE->>API: GET /circulation/lookup?barcode=...
+  API->>FC: Tính phạt dự kiến (today)
+  API-->>FE: Người mượn, hạn trả, trễ 3 ngày, dự kiến 3.000đ
+  L->>FE: Chọn tình trạng, bấm Xác nhận
+  FE->>API: POST /loan-items/{id}/return {condition}
+  API->>H: Send(ReturnCommand)
+  H->>DB: Lấy LoanItem + BookCopy + Book
+  H->>FC: CalculateAll(item, copy, condition, today)
+  FC-->>H: [Fine(Late, 3 ngày, 3.000đ)]
+  H->>H: item.MarkReturned(), copy.Return(condition), loan.CloseIfAllReturned()
+  H->>DB: Lưu Fine(Chưa nộp), COMMIT
+  API-->>FE: 200 {fines, total: 3000}
+  FE-->>L: Hiển thị số tiền cần thu
+  opt Bạn đọc nộp ngay
+    L->>API: POST /fines/{id}/pay
+  end
+</pre></div>
+
+<h3>6.3 Cấp / gia hạn thẻ QR (UC13 + UC14)</h3>
+<div class="diagram"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor L as Thủ thư
+  actor R as Bạn đọc
+  participant API as CardsController
+  participant C as LibraryCard
+  participant QR as QrTokenService
+  participant DB as PostgreSQL
+  L->>API: POST /readers/{id}/card (cấp mới) hoặc POST /cards/{id}/renew
+  API->>C: Issue(today, 12) / Renew(12, today)
+  C->>C: state.Renew(...) → đổi hạn, QrVersion++
+  API->>DB: Lưu thẻ + card_events
+  API->>QR: CreateToken(card)
+  QR-->>API: ULC1.LC-2026-000123.2.20271207.xxxxx
+  API-->>L: 200 {cardNo, expiresAt, qrToken}
+  R->>API: GET /me/card
+  API-->>R: Thông tin thẻ + ảnh QR (PNG)
+  Note over R: QR cũ (phiên bản 1) không còn dùng được
+</pre></div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+<h2>7. Sơ đồ trạng thái</h2>
+<h3>7.1 Thẻ bạn đọc (LibraryCard) — đề bài R6</h3>
+<div class="diagram"><pre class="mermaid">
+stateDiagram-v2
+  [*] --> Active: Thủ thư cấp thẻ (hạn 12 tháng)
+  Active --> Expired: Qua ngày hết hạn (job hằng ngày)
+  Expired --> Active: Gia hạn +12 tháng
+  Active --> Active: Gia hạn / Cấp lại (QR mới)
+  Active --> Locked: Thủ thư khóa
+  Expired --> Locked: Thủ thư khóa
+  Locked --> Active: Mở khóa (nếu còn hạn)
+  Locked --> Expired: Mở khóa (nếu đã quá hạn)
+  Active --> Revoked: Hủy thẻ
+  Locked --> Revoked: Hủy thẻ
+  Expired --> Revoked: Hủy thẻ
+  Revoked --> [*]
+</pre></div>
+<h3>7.2 Phiếu mượn (LoanRequest)</h3>
+<div class="diagram"><pre class="mermaid">
+stateDiagram-v2
+  [*] --> Borrowing: Mượn tại quầy (luồng chính)
+  [*] --> Reserved: Đặt trực tuyến (Nên có)
+  Reserved --> Cancelled: Bạn đọc hủy trong 3 giờ
+  Reserved --> PickupExpired: Quá hạn lấy
+  Reserved --> Borrowing: Giao sách tại quầy
+  Borrowing --> Returned: Đã trả hết các cuốn
+  Cancelled --> [*]
+  PickupExpired --> [*]
+  Returned --> [*]
+</pre></div>
+<h3>7.3 Bản sao sách (BookCopy) — đề bài R3</h3>
+<div class="diagram"><pre class="mermaid">
+stateDiagram-v2
+  [*] --> Available: Phiếu nhập
+  Available --> OnHold: Đặt trực tuyến
+  OnHold --> Available: Hủy / quá hạn lấy
+  OnHold --> Borrowed: Giao tại quầy
+  Available --> Borrowed: Mượn tại quầy
+  Borrowed --> Available: Trả (tốt / hư nhẹ)
+  Borrowed --> Withdrawn: Trả (hư nặng / mất)
+  Available --> Withdrawn: Phiếu thanh lý
+  Withdrawn --> [*]
+</pre></div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8">
+<h2>8. Sơ đồ hoạt động — Mượn và trả tại quầy</h2>
+<div class="diagram"><pre class="mermaid">
+flowchart TD
+  A([Bạn đọc đến quầy]) --> B[Thủ thư quét QR thẻ]
+  B --> C{Thẻ hợp lệ?<br/>chữ ký, phiên bản, còn hạn, không khóa}
+  C -- Không --> C1[Báo lý do: hết hạn / bị khóa / QR cũ] --> C2{Gia hạn hoặc cấp lại thẻ?}
+  C2 -- Có --> C3[Gia hạn / cấp lại → QR mới] --> B
+  C2 -- Không --> Z([Kết thúc])
+  C -- Có --> D{Có sách quá hạn<br/>hoặc phạt chưa nộp?}
+  D -- Có --> D1[Yêu cầu trả sách / nộp phạt trước] --> Z
+  D -- Không --> E[Quét mã vạch một cuốn]
+  E --> F{Đang giữ + đã quét ≤ 5?}
+  F -- Không --> F1[Từ chối cuốn này - BR-21] --> G
+  F -- Có --> F2{Bản sao Sẵn sàng?}
+  F2 -- Không --> F3[Báo bản sao không mượn được] --> G
+  F2 -- Có --> F4[Thêm vào phiếu] --> G
+  G{Quét thêm?} -- Có --> E
+  G -- Không --> H[Xác nhận → phiếu Đang mượn, hạn trả = hôm nay + 14]
+  H --> I[... Bạn đọc mang sách về ...]
+  I --> J[Trả sách: thủ thư quét mã vạch]
+  J --> K{Trễ hạn?}
+  K -- Có --> K1[Phạt = số ngày trễ × 1.000đ] --> L[Thu phạt / ghi Chưa nộp]
+  K -- Không --> M[Không phạt]
+  L --> N[Bản sao về Sẵn sàng]
+  M --> N --> Z
+</pre></div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9">
+<h2>9. Design pattern &amp; SOLID</h2>
+<table>
+<tr><th>Pattern</th><th>Dùng ở đâu</th><th>Lý do</th></tr>
+<tr><td><b>State</b></td><td><code>LibraryCard</code> + <code>ICardState</code> (Active, Expired, Locked, Revoked)</td><td>Mỗi trạng thái thẻ tự quyết định được mượn, gia hạn, khóa hay không — bỏ được chuỗi <code>if/switch</code></td></tr>
+<tr><td><b>Strategy</b></td><td><code>IFineStrategy</code> → <code>LateFeeStrategy</code>, <code>DamageCompensationStrategy</code></td><td>Thêm loại phạt mới mà không sửa <code>FineCalculator</code></td></tr>
+<tr><td><b>Mediator</b> + <b>CQRS</b></td><td>MediatR: Controller chỉ gửi Command / Query</td><td>Controller mỏng, mỗi use case một Handler</td></tr>
+<tr><td><b>Chain of Responsibility</b></td><td>Pipeline: Logging → Validation → Transaction</td><td>Xử lý chung cho mọi request</td></tr>
+<tr><td><b>Repository</b> + <b>Unit of Work</b></td><td><code>IApplicationDbContext</code> (EF Core)</td><td>Tầng Application không phụ thuộc PostgreSQL</td></tr>
+<tr><td><b>Factory Method</b></td><td><code>Fine.Late(...)</code>, <code>Fine.Damage(...)</code>, <code>LibraryCard.Issue(...)</code></td><td>Tạo đối tượng luôn ở trạng thái hợp lệ</td></tr>
+<tr><td><b>Observer</b> <span class="tag should">Nên có</span></td><td>Domain event (<code>BookReturnedEvent</code>, <code>CardReissuedEvent</code>) → handler gửi thông báo</td><td>Nghiệp vụ mượn trả không phụ thuộc phần gửi thông báo</td></tr>
+</table>
+<h3>SOLID</h3>
+<table>
+<tr><th>Nguyên lý</th><th>Ví dụ trong dự án</th></tr>
+<tr><td>S — Đơn trách nhiệm</td><td><code>QrTokenService</code> chỉ tạo/kiểm tra token; <code>FineCalculator</code> chỉ tính tiền; mỗi Handler một use case</td></tr>
+<tr><td>O — Mở/đóng</td><td>Thêm trạng thái thẻ hoặc loại phạt mới bằng lớp mới, không sửa lớp cũ</td></tr>
+<tr><td>L — Thay thế Liskov</td><td>Mọi <code>ICardState</code> đều thay được cho nhau trong <code>LibraryCard</code>; <code>Librarian</code>, <code>Admin</code> dùng được ở nơi cần <code>Staff</code></td></tr>
+<tr><td>I — Tách interface</td><td><code>IQrTokenService</code>, <code>IQrImageGenerator</code>, <code>IEmailSender</code> tách riêng</td></tr>
+<tr><td>D — Đảo phụ thuộc</td><td>Application phụ thuộc interface; Infrastructure cài đặt (QRCoder, SMTP, EF Core) và đăng ký qua DI</td></tr>
+</table>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="s10">
+<h2>10. Kiến trúc Back end</h2>
+<pre>UniLib.sln
+└── src/
+    ├── UniLib.Domain/
+    │   ├── Entities/      # User, Reader, Staff, Librarian, Admin, LibraryCard, CardEvent,
+    │   │                  # Book, BookCopy, Author, Category, Shelf, StockReceipt,
+    │   │                  # LoanRequest, LoanItem, Fine
+    │   ├── CardStates/    # ICardState, ActiveState, ExpiredState, LockedState, RevokedState
+    │   ├── Fines/         # IFineStrategy, LateFeeStrategy, DamageCompensationStrategy, FineCalculator
+    │   ├── ValueObjects/  # Money, Isbn, BorrowCheck
+    │   ├── Enums/         # AccountStatus, CardStatus, LoanStatus, LoanChannel, CopyStatus, CopyCondition, FineType
+    │   └── Exceptions/    # BusinessRuleException(code, message), NotFoundException
+    ├── UniLib.Application/
+    │   ├── Common/        # Behaviors, Interfaces (IApplicationDbContext, IQrTokenService, IQrImageGenerator,
+    │   │                  # IEmailSender, IDateTimeProvider, ICurrentUser), Result&lt;T&gt;, PagedResult&lt;T&gt;
+    │   └── Features/      # Auth, Readers, Cards, Books, Catalog, Copies, Stock,
+    │                      # Circulation (Checkout, Return, Lookup), Loans (Reserve*, Renew*), Fines, Reports*, Configs
+    ├── UniLib.Infrastructure/
+    │   ├── Persistence/   # AppDbContext, Configurations (TPH cho User, converter cho CardState), Migrations, Seed
+    │   ├── Security/      # HmacQrTokenService, JwtTokenService
+    │   ├── Services/      # QrCoderImageGenerator, QuestPdfCardPrinter, SmtpEmailSender
+    │   └── Jobs/          # CardExpiryJob, DueReminderJob*, PickupExpiryJob*
+    └── UniLib.WebAPI/      # Controllers, GlobalExceptionHandler (ProblemDetails), Program.cs
+tests/
+    └── UniLib.Domain.Tests/   # Reader.CanBorrow (BR-21/22), card states (BR-41..45), LateFeeStrategy (BR-31), QR token</pre>
+<h3>Quy ước chung</h3>
+<ul>
+<li><b>Lỗi → HTTP:</b> dữ liệu sai 400 · không tìm thấy 404 · vi phạm quy tắc 422 (có <code>code: "BR-21"</code>) · trùng 409 · thiếu quyền 403.</li>
+<li><b>Khóa bí mật QR</b> để trong cấu hình (<code>Qr:SecretKey</code>, user-secrets), không commit lên GitHub. So sánh chữ ký bằng <code>CryptographicOperations.FixedTimeEquals</code>.</li>
+<li><b>Chống mượn trùng</b>: khi checkout dùng <code>SELECT ... FOR UPDATE</code> trên các bản sao và dòng thẻ của bạn đọc, để 2 quầy không cùng lúc vượt 5 cuốn.</li>
+<li><b>Thời gian:</b> lưu UTC; ngày hạn trả, hạn thẻ dùng <code>DateOnly</code> theo giờ Việt Nam; lấy ngày qua <code>IDateTimeProvider</code> để test được ca trễ hạn.</li>
+<li><b>Bảo mật:</b> mật khẩu băm BCrypt; access token 15 phút, refresh token 7 ngày; rate limit cho đăng nhập và <code>/cards/verify</code>.</li>
+</ul>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="s11">
+<h2>11. Cơ sở dữ liệu (PostgreSQL 17)</h2>
+<p>Quy ước: khóa chính <code>uuid</code>, snake_case, mọi bảng có <code>created_at</code>, <code>updated_at</code>.</p>
+<div class="diagram"><pre class="mermaid">
+erDiagram
+  users ||--o{ library_cards : "có"
+  library_cards ||--o{ card_events : "lịch sử"
+  users ||--o{ loan_requests : "mượn"
+  users ||--o{ fines : "chịu"
+  users ||--o{ notifications : "nhận"
+  books ||--|{ book_copies : "gồm"
+  books ||--o{ book_authors : ""
+  authors ||--o{ book_authors : ""
+  categories ||--o{ books : ""
+  publishers ||--o{ books : ""
+  shelves ||--o{ book_copies : ""
+  loan_requests ||--|{ loan_items : "gồm"
+  book_copies ||--o{ loan_items : ""
+  loan_items ||--o{ fines : ""
+  stock_receipts ||--|{ stock_receipt_items : ""
+  book_copies ||--o{ stock_receipt_items : ""
+</pre></div>
+<table>
+<tr><th>Bảng</th><th>Cột chính</th><th>Ràng buộc / ghi chú</th></tr>
+<tr><td class="m">users</td><td>id, user_type (Reader|Librarian|Admin), email, full_name, password_hash, account_status (Active|Disabled), <i>bạn đọc:</i> reader_code, phone, photo_url · <i>nhân viên:</i> staff_code</td><td>TPH. UNIQUE(email), UNIQUE(reader_code)</td></tr>
+<tr><td class="m">library_cards</td><td>id, reader_id, card_no, issued_at, expires_at, status (Active|Expired|Locked|Revoked), qr_version, lock_reason</td><td>UNIQUE(card_no). <b>Tối đa 1 thẻ chưa hủy / bạn đọc</b>: UNIQUE(reader_id) WHERE status &lt;&gt; 'Revoked'. CHECK(expires_at &gt; issued_at)</td></tr>
+<tr><td class="m">card_events</td><td>id, card_id, action (Issue|Renew|Reissue|Lock|Unlock|Revoke|Expire), old_expires_at, new_expires_at, by_user_id, note</td><td>Lịch sử thao tác thẻ — dùng để demo và đối soát</td></tr>
+<tr><td class="m">refresh_tokens / password_resets</td><td>id, user_id, token_hash, expires_at, used_or_revoked_at</td><td></td></tr>
+<tr><td class="m">categories / publishers / authors / shelves</td><td>id, name / code, description</td><td>UNIQUE(name) hoặc UNIQUE(code)</td></tr>
+<tr><td class="m">books</td><td>id, code, title, isbn, category_id, publisher_id, publish_year, page_count, cover_price, cover_url, description, total_qty, available_qty, borrowed_qty, withdrawn_qty, borrow_count, is_active</td><td>UNIQUE(code), UNIQUE(isbn) khi có. Các cột <code>*_qty</code> là cache (BR-13)</td></tr>
+<tr><td class="m">book_authors</td><td>book_id, author_id</td><td>PK(book_id, author_id)</td></tr>
+<tr><td class="m">book_copies</td><td>id, book_id, barcode, shelf_id, condition (New|Good|MinorDamage|HeavyDamage|Lost), status (Available|OnHold|Borrowed|Withdrawn)</td><td>UNIQUE(barcode); INDEX(book_id, status)</td></tr>
+<tr><td class="m">stock_receipts / stock_receipt_items</td><td>id, code, type (Import|Withdraw), created_by, note / receipt_id, book_copy_id, reason</td><td>Phiếu nhập, phiếu thanh lý (BR-12)</td></tr>
+<tr><td class="m">loan_requests</td><td>id, code (LN-2026-000123), reader_id, card_id, channel (Counter|Online), status (Reserved|Borrowing|Returned|Cancelled|PickupExpired), created_by, pickup_deadline, cancel_deadline</td><td><code>card_id</code> lưu thẻ đã quét khi mượn (truy vết)</td></tr>
+<tr><td class="m">loan_items</td><td>id, loan_request_id, book_copy_id, borrow_date, due_date, return_date, renewal_count, condition_after, received_by</td><td>CHECK(renewal_count BETWEEN 0 AND 2). INDEX(due_date) WHERE return_date IS NULL</td></tr>
+<tr><td class="m">fines</td><td>id, loan_item_id, reader_id, type (Late|Damage|Lost), overdue_days, amount, is_paid, paid_at, collected_by</td><td>CHECK(amount &gt; 0)</td></tr>
+<tr><td class="m">notifications / notification_prefs</td><td>id, user_id, type, title, content, is_read / user_id, type, email_enabled</td><td><span class="tag should">Nên có</span></td></tr>
+<tr><td class="m">system_configs</td><td>key, value, description</td><td><b>MaxBooksPerReader=5</b>, LoanDays=14, <b>LateFeePerDay=1000</b>, <b>CardValidMonths=12</b>, CardExpiryWarnDays=7, RenewDays=7, MaxRenewals=2, CancelWindowHours=3, PickupGraceHours=24, DamageMinorRate=0.5, DamageHeavyRate=1.0</td></tr>
+</table>
+<h4>Truy vấn kiểm tra hạn mức 5 cuốn (BR-21)</h4>
+<pre>SELECT count(*) AS holding
+FROM loan_items li JOIN loan_requests lr ON lr.id = li.loan_request_id
+WHERE lr.reader_id = @readerId
+  AND li.return_date IS NULL
+  AND lr.status IN ('Borrowing', 'Reserved');</pre>
+</section>
+
+<!-- ============ 12 ============ -->
+<section id="s12">
+<h2>12. Danh sách API (<code>/api/v1</code>)</h2>
+<pre>// Phân trang: { "items": [...], "page": 1, "pageSize": 20, "totalItems": 134, "totalPages": 7 }
+// Lỗi (ProblemDetails):
+{ "title": "Vượt quá hạn mức mượn", "status": 422, "code": "BR-21",
+  "detail": "Chỉ được giữ tối đa 5 cuốn (đang giữ 4, thêm 2)." }</pre>
+<p>Quyền: <b>P</b> = Public · <b>R</b> = Bạn đọc · <b>L</b> = Thủ thư · <b>A</b> = Quản trị viên · <span class="tag should">*</span> = Nên có</p>
+<table>
+<tr><th>Method</th><th>Endpoint</th><th>Mô tả</th><th>Quyền</th></tr>
+<tr><th colspan="4">Xác thực &amp; tài khoản</th></tr>
+<tr><td class="mth POST">POST</td><td>/auth/login · /auth/refresh · /auth/logout</td><td>Đăng nhập, làm mới token, đăng xuất</td><td>P / P / RLA</td></tr>
+<tr><td class="mth POST">POST</td><td>/auth/forgot-password · /auth/reset-password</td><td>Quên / đặt lại mật khẩu qua email</td><td>P</td></tr>
+<tr><td class="mth GET">GET</td><td>/me · PUT /me/password</td><td>Thông tin cá nhân (kèm đang giữ x/5), đổi mật khẩu</td><td>RLA</td></tr>
+<tr><td class="mth POST">POST</td><td>/users/staff</td><td>Tạo tài khoản thủ thư</td><td>A</td></tr>
+<tr><th colspan="4">Bạn đọc &amp; thẻ QR (đề bài R6)</th></tr>
+<tr><td class="mth GET">GET</td><td>/readers?q=&amp;cardStatus=</td><td>Danh sách bạn đọc + trạng thái thẻ</td><td>L</td></tr>
+<tr><td class="mth POST">POST</td><td>/readers · PUT /readers/{id}</td><td>Tạo / sửa hồ sơ bạn đọc</td><td>L</td></tr>
+<tr><td class="mth GET">GET</td><td>/readers/{id}</td><td>Chi tiết: thẻ, sách đang giữ, phạt chưa nộp, lịch sử</td><td>L</td></tr>
+<tr><td class="mth POST">POST</td><td>/readers/{id}/card</td><td>Cấp thẻ mới (hạn 12 tháng)</td><td>L</td></tr>
+<tr><td class="mth POST">POST</td><td>/cards/{id}/renew</td><td>Gia hạn thẻ +12 tháng (BR-44)</td><td>L</td></tr>
+<tr><td class="mth POST">POST</td><td>/cards/{id}/reissue</td><td>Cấp lại, vô hiệu QR cũ (BR-45)</td><td>L</td></tr>
+<tr><td class="mth POST">POST</td><td>/cards/{id}/lock · /unlock · /revoke</td><td>Khóa, mở khóa, hủy thẻ</td><td>L</td></tr>
+<tr><td class="mth GET">GET</td><td>/cards/{id}/events</td><td>Lịch sử thao tác thẻ</td><td>L</td></tr>
+<tr><td class="mth GET">GET</td><td>/cards/{id}/print</td><td>File PDF thẻ (ảnh, số thẻ, hạn, QR) để in</td><td>L</td></tr>
+<tr><td class="mth POST">POST</td><td>/cards/verify</td><td>Quét QR → kết quả xác thực + tóm tắt bạn đọc (BR-43)</td><td>L</td></tr>
+<tr><td class="mth GET">GET</td><td>/me/card · /me/card/qr.png</td><td>Thẻ của tôi + ảnh QR</td><td>R</td></tr>
+<tr><th colspan="4">Sách, bản sao, kho (đề bài R3)</th></tr>
+<tr><td class="mth GET">GET</td><td>/books?q=&amp;categoryId=&amp;available=&amp;sort=</td><td>Tìm kiếm, lọc, phân trang</td><td>P</td></tr>
+<tr><td class="mth GET">GET</td><td>/books/{id}</td><td>Chi tiết + số bản sẵn sàng + vị trí kệ</td><td>P</td></tr>
+<tr><td class="mth POST">POST</td><td>/books · PUT /books/{id} · DELETE /books/{id}</td><td>Thêm / sửa / ẩn đầu sách</td><td>L</td></tr>
+<tr><td class="mth GET">GET</td><td>/books/{id}/copies</td><td>Danh sách bản sao + trạng thái</td><td>L</td></tr>
+<tr><td class="mth PATCH">PATCH</td><td>/copies/{id}</td><td>Đổi kệ, cập nhật tình trạng</td><td>L</td></tr>
+<tr><td class="mth GET">GET</td><td>/copies/{id}/history</td><td>Lịch sử mượn của một bản sao</td><td>L</td></tr>
+<tr><td class="mth POST">POST</td><td>/copies/labels</td><td>Dữ liệu nhãn mã vạch cho danh sách bản sao (để in)</td><td>L</td></tr>
+<tr><td class="mth GET">GET</td><td>/categories · /authors · /publishers · /shelves</td><td>Danh mục (POST/PUT/DELETE: L)</td><td>P</td></tr>
+<tr><td class="mth POST">POST</td><td>/stock-receipts</td><td>Phiếu nhập (tự sinh bản sao + mã vạch) / phiếu thanh lý</td><td>L</td></tr>
+<tr><td class="mth GET">GET</td><td>/stock-receipts</td><td>Lịch sử nhập / thanh lý</td><td>L</td></tr>
+<tr><th colspan="4">Mượn, trả, phạt (đề bài R1, R2, R4, R5)</th></tr>
+<tr><td class="mth POST">POST</td><td>/circulation/checkout</td><td><b>Mượn tại quầy</b> <code>{qrToken, barcodes[]}</code> — kiểm tra thẻ + tối đa 5 cuốn</td><td>L</td></tr>
+<tr><td class="mth GET">GET</td><td>/circulation/lookup?barcode=</td><td>Tra cuốn đang mượn + phạt dự kiến</td><td>L</td></tr>
+<tr><td class="mth POST">POST</td><td>/loan-items/{id}/return</td><td>Trả sách <code>{condition}</code> → tạo phạt nếu trễ</td><td>L</td></tr>
+<tr><td class="mth GET">GET</td><td>/loans?status=&amp;overdue=true&amp;q=</td><td>Danh sách phiếu mượn, lọc quá hạn</td><td>L</td></tr>
+<tr><td class="mth GET">GET</td><td>/me/loans · /me/loan-items/active</td><td>Sách đang mượn (hạn trả, số ngày còn lại / trễ) + lịch sử</td><td>R</td></tr>
+<tr><td class="mth GET">GET</td><td>/fines?isPaid=&amp;q= · /me/fines</td><td>Danh sách khoản phạt</td><td>L / R</td></tr>
+<tr><td class="mth POST">POST</td><td>/fines/{id}/pay</td><td>Xác nhận đã thu (BR-34)</td><td>L</td></tr>
+<tr><td class="mth POST">POST</td><td>/loans <span class="tag should">*</span></td><td>Đặt mượn trực tuyến (BR-24)</td><td>R</td></tr>
+<tr><td class="mth PATCH">PATCH</td><td>/loans/{id}/cancel <span class="tag should">*</span></td><td>Hủy đặt trong 3 giờ</td><td>R</td></tr>
+<tr><td class="mth POST">POST</td><td>/loans/{id}/handover <span class="tag should">*</span></td><td>Giao sách đặt trước (cần <code>qrToken</code>)</td><td>L</td></tr>
+<tr><td class="mth POST">POST</td><td>/loan-items/{id}/renew <span class="tag should">*</span></td><td>Gia hạn +7 ngày (BR-50, BR-51)</td><td>R</td></tr>
+<tr><th colspan="4">Thống kê, thông báo, cấu hình</th></tr>
+<tr><td class="mth GET">GET</td><td>/reports/dashboard <span class="tag should">*</span></td><td>Tổng bản sao, đang mượn, quá hạn, phạt chưa thu, thẻ sắp hết hạn</td><td>L A</td></tr>
+<tr><td class="mth GET">GET</td><td>/reports/top-books · /reports/overdue <span class="tag should">*</span></td><td>Sách mượn nhiều, danh sách quá hạn</td><td>L A</td></tr>
+<tr><td class="mth GET">GET</td><td>/me/notifications · PATCH .../read <span class="tag should">*</span></td><td>Thông báo</td><td>R L</td></tr>
+<tr><td class="mth GET">GET</td><td>/configs · PUT /configs</td><td>Xem / sửa <code>system_configs</code></td><td>A</td></tr>
+</table>
+<h4>Ví dụ — mượn tại quầy</h4>
+<pre>POST /api/v1/circulation/checkout
+{ "qrToken": "ULC1.LC-2026-000123.2.20271207.Qm9v...", "barcodes": ["TL-000045-03", "TL-000102-01"] }
+
+201 Created
+{ "loanCode": "LN-2026-000431", "reader": { "name": "Nguyễn Văn A", "holding": 5, "max": 5 },
+  "items": [ { "barcode": "TL-000045-03", "title": "Clean Code",   "dueDate": "2026-12-21" },
+             { "barcode": "TL-000102-01", "title": "Cấu trúc dữ liệu", "dueDate": "2026-12-21" } ] }
+
+422 (đang giữ 4 cuốn, mượn thêm 2)
+{ "status": 422, "code": "BR-21", "detail": "Chỉ được giữ tối đa 5 cuốn (đang giữ 4, thêm 2)." }</pre>
+</section>
+
+<!-- ============ 13 ============ -->
+<section id="s13">
+<h2>13. Tác vụ chạy ngầm (Hangfire)</h2>
+<table>
+<tr><th>Job</th><th>Lịch</th><th>Việc làm</th><th>Mức</th></tr>
+<tr><td>CardExpiryJob</td><td>00:30 hằng ngày</td><td>Thẻ Active có <code>expires_at &lt; hôm nay</code> → Expired, ghi <code>card_events</code>; nhắc thẻ sắp hết hạn trong 7 ngày</td><td><span class="tag must">Bắt buộc</span></td></tr>
+<tr><td>DueReminderJob</td><td>08:00 hằng ngày</td><td>Nhắc sách còn 2 ngày đến hạn; báo sách đã quá hạn</td><td><span class="tag should">Nên có</span></td></tr>
+<tr><td>PickupExpiryJob</td><td>30 phút / lần</td><td>Phiếu đặt trước quá hạn lấy → PickupExpired, bản sao về Sẵn sàng</td><td><span class="tag should">Nên có</span></td></tr>
+</table>
+<p class="note">Phạt trễ <b>không cần job</b>: tiền phạt được tính tại thời điểm trả (BR-31), còn màn hình tra cứu hiển thị “phạt dự kiến” tính theo ngày hôm nay.</p>
+</section>
+
+<!-- ============ 14 ============ -->
+<section id="s14">
+<h2>14. Màn hình &amp; Front end</h2>
+<table>
+<tr><th>Khu vực</th><th>Màn hình</th><th>Route</th></tr>
+<tr><td>Công khai</td><td>Trang chủ · Tìm kiếm sách · Chi tiết sách</td><td><code>/</code>, <code>/books</code>, <code>/books/:id</code></td></tr>
+<tr><td>Xác thực</td><td>Đăng nhập · Quên / Đặt lại mật khẩu</td><td><code>/login</code>, <code>/forgot</code>, <code>/reset</code></td></tr>
+<tr><td>Bạn đọc</td><td><b>Thẻ của tôi</b> (QR lớn, số thẻ, hạn, đếm ngược ngày hết hạn, nút tải PNG) · <b>Sách đang mượn</b> (đang giữ x/5, hạn trả, badge trễ) · Lịch sử · <b>Tiền phạt</b> · Đặt mượn* · Thông báo*</td><td><code>/my/card</code>, <code>/my/loans</code>, <code>/my/fines</code></td></tr>
+<tr><td>Thủ thư — quầy</td><td><b>Quầy mượn</b> (quét QR thẻ → thẻ bạn đọc + x/5 → quét mã vạch → xác nhận) · <b>Quầy trả</b> (quét mã vạch → phạt dự kiến → xác nhận) · <b>Thu phạt</b> · Giao sách đặt trước*</td><td><code>/desk/checkout</code>, <code>/desk/return</code>, <code>/desk/fines</code></td></tr>
+<tr><td>Thủ thư — quản lý</td><td><b>Bạn đọc &amp; thẻ</b> (cấp, gia hạn, cấp lại, khóa, in thẻ, lịch sử thẻ) · <b>Đầu sách</b> · <b>Bản sao</b> (trạng thái, kệ, lịch sử) · <b>In nhãn mã vạch</b> · Danh mục · Phiếu nhập / thanh lý · Phiếu mượn &amp; quá hạn · Dashboard*</td><td><code>/admin/*</code></td></tr>
+<tr><td>Quản trị viên</td><td>Tài khoản thủ thư · Cấu hình (hạn mức 5, phí 1.000đ, hạn thẻ 12 tháng…)</td><td><code>/admin/staff</code>, <code>/admin/configs</code></td></tr>
+</table>
+<pre>unilib-web/src/
+├── api/             # axiosClient (gắn token, refresh 401), authApi, cardApi, bookApi, circulationApi, fineApi
+├── components/ui/   # shadcn: Button, Input, Dialog, Table, Badge, Toast
+├── components/shared/
+│   ├── QrScanner.tsx      # html5-qrcode: webcam + ô nhập tay dự phòng, dùng chung cho mọi quầy
+│   ├── LibraryCardView.tsx# thẻ có QR, số thẻ, hạn, trạng thái (dùng cho /my/card và màn in)
+│   ├── BarcodeLabel.tsx   # JsBarcode Code128 cho nhãn sách
+│   └── BookCard, StatusBadge, Pagination, HoldingMeter (x/5)
+├── features/        # auth, my-card, my-loans, catalog, desk-checkout, desk-return, fines,
+│                    # admin-readers-cards, admin-books, admin-copies, admin-stock, admin-configs, dashboard*
+├── stores/          # useAuthStore
+└── routes/          # PublicRoute, ReaderRoute, StaffRoute(role)</pre>
+<h3>Yêu cầu giao diện</h3>
+<ul>
+<li><b>Quầy mượn</b> luôn hiển thị đồng hồ hạn mức <b>“Đang giữ 3/5”</b>; khi đủ 5 thì khóa ô quét và báo rõ (Back end vẫn kiểm tra lại).</li>
+<li><b>Thẻ QR</b>: QR đủ lớn (≥ 220px) để quét từ màn hình điện thoại; thẻ hết hạn / bị khóa hiển thị mờ + dải đỏ; nhắc “Thẻ còn N ngày”.</li>
+<li>Kết quả quét QR có 4 trạng thái màu rõ ràng: Hợp lệ (xanh) · Hết hạn (cam) · Bị khóa / Đã hủy (đỏ) · QR giả / QR cũ (đỏ).</li>
+<li>Badge sách: Đang mượn (xanh lá) · Sắp hết hạn ≤ 2 ngày (cam) · Quá hạn N ngày – phạt dự kiến (đỏ) · Đã trả (xám).</li>
+<li>Mỗi màn hình có trạng thái đang tải / rỗng / lỗi / thành công; co giãn từ 375px (màn quầy ưu tiên desktop).</li>
+</ul>
+</section>
+
+<!-- ============ 15 ============ -->
+<section id="s15">
+<h2>15. Phân công (tóm tắt)</h2>
+<p>Chi tiết từng việc và lịch tuần xem file <code>phan_cong.pdf</code>.</p>
+<table>
+<tr><th>Thành viên</th><th>Phụ trách chính</th><th>Nhóm chức năng (làm cả UML → API → giao diện)</th><th>Ý đề bài</th></tr>
+<tr><td><b>Ái Nhân</b></td><td>Back end</td><td>Mượn tại quầy, trả sách, tính &amp; thu phạt, sách đang mượn của tôi; (Nên có) đặt trực tuyến, gia hạn, nhắc hạn trả</td><td>R1, R2, R4, R5</td></tr>
+<tr><td><b>Diễm My</b></td><td>Front end</td><td>Đầu sách, bản sao, mã vạch &amp; in nhãn, danh mục, phiếu nhập / thanh lý, tìm kiếm; (Nên có) dashboard</td><td>R3</td></tr>
+<tr><td><b>Kim Ngân</b></td><td>PTPM hướng đối tượng</td><td>Đăng nhập, bạn đọc, <b>thẻ QR có thời hạn</b> (cấp, gia hạn, cấp lại, khóa, xác thực, in thẻ, job hết hạn), cấu hình; (Nên có) thông báo</td><td>R6</td></tr>
+</table>
+</section>
+
+</main>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'loose', flowchart: { htmlLabels: false }, htmlLabels: false });
+  // Vẽ lần lượt từng sơ đồ (không vẽ song song) rồi đặt kích thước vừa khung A4
+  // 190mm × 230mm ≈ 718 × 870 px, giữ đúng tỉ lệ
+  const MAX_W = 718, MAX_H = 870;
+  const blocks = [...document.querySelectorAll('pre.mermaid')];
+  for (const [i, pre] of blocks.entries()) {
+    let svgText;
+    try {
+      ({ svg: svgText } = await mermaid.render('diagram' + i, pre.textContent));
+    } catch (e) {
+      pre.textContent = 'Lỗi vẽ sơ đồ: ' + (e.message || e);
+      continue;
+    }
+    const holder = document.createElement('div');
+    holder.innerHTML = svgText;
+    const svg = holder.querySelector('svg');
+    const vb = svg.viewBox && svg.viewBox.baseVal;
+    if (!vb || !vb.width || !vb.height) { pre.replaceWith(svg); continue; }
+    const scale = Math.min(MAX_W / vb.width, MAX_H / vb.height, 1.4);
+    const w = Math.round(vb.width * scale), h = Math.round(vb.height * scale);
+    svg.removeAttribute('style');
+    svg.setAttribute('width', w);
+    svg.setAttribute('height', h);
+    // Chuyển thành ảnh độc lập để khi in các sơ đồ không vẽ đè lên nhau
+    const img = new Image(w, h);
+    img.alt = 'Sơ đồ';
+    img.style.cssText = 'display:block;margin:0 auto;max-width:100%;height:auto';
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+    pre.replaceWith(img);
+  }
+  document.body.dataset.mermaidDone = '1';
+</script>
+</body>
+</html>
