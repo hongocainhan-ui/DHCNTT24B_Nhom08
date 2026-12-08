@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Software Requirement & Technical Specification - Hệ Thống Quản Lý Thư Viện Trực Tuyến</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        code, pre { font-family: 'JetBrains Mono', monospace; }
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow">L</div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">Library Management System (LMS)</h1>
+                    <p class="text-xs text-slate-500">System Architecture & Functional Specification • v1.0</p>
+                </div>
+            </div>
+            <div class="hidden md:flex items-center space-x-2 text-xs">
+                <span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 font-medium">.NET 10</span>
+                <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 font-medium">PostgreSQL 17</span>
+                <span class="px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-800 font-medium">React 19</span>
+                <span class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 font-medium">Tailwind CSS v4</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
+        
+        <!-- Sidebar TOC -->
+        <aside class="lg:w-64 flex-shrink-0">
+            <div class="sticky top-24 bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-2">Mục lục tài liệu</h2>
+                <nav class="space-y-1 text-sm">
+                    <a href="#tong-quan" class="block px-3 py-2 rounded-md text-slate-600 hover:bg-slate-100">1. Tổng quan & Tech Stack</a>
+                    <a href="#kien-truc-be" class="block px-3 py-2 rounded-md text-slate-600 hover:bg-slate-100">2. Kiến trúc Backend (.NET 10)</a>
+                    <a href="#kien-truc-fe" class="block px-3 py-2 rounded-md text-slate-600 hover:bg-slate-100">3. Kiến trúc Frontend (React)</a>
+                    <a href="#database" class="block px-3 py-2 rounded-md text-slate-600 hover:bg-slate-100">4. Thiết kế Database (PostgreSQL)</a>
+                    <a href="#chuc-nang" class="block px-3 py-2 rounded-md text-slate-600 hover:bg-slate-100">5. Đặc tả nghiệp vụ chi tiết</a>
+                    <a href="#api-spec" class="block px-3 py-2 rounded-md text-slate-600 hover:bg-slate-100">6. Thiết kế RESTful API</a>
+                    <a href="#xu-ly-ngoai-le" class="block px-3 py-2 rounded-md text-slate-600 hover:bg-slate-100">7. Background Jobs & Quy tắc</a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 space-y-10">
+
+            <!-- Section 1: Overview & Tech Stack -->
+            <section id="tong-quan" class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <div class="border-b border-slate-100 pb-4 mb-6">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Phần 1</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-1">Tổng quan Hệ thống & Công nghệ sử dụng</h2>
+                </div>
+                <p class="text-slate-600 mb-6 leading-relaxed">
+                    Hệ thống Quản lý Thư viện Mượn Trả Sách Trực Tuyến phục vụ cho một đơn vị thư viện duy nhất (trường đại học/học viện), hỗ trợ quy trình đặt mượn trực tuyến và nhận/trả sách trực tiếp tại quầy. Hệ thống hỗ trợ đa ngôn ngữ (Tiếng Việt / Tiếng Anh) và tối ưu hóa trải nghiệm tìm kiếm, theo dõi cá nhân.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Backend Stack -->
+                    <div class="bg-slate-50 rounded-lg p-5 border border-slate-200">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2 mb-3">
+                            <span class="w-2 h-2 rounded-full bg-purple-600"></span>
+                            Backend Stack (.NET 10 Ecosystem)
+                        </h3>
+                        <ul class="space-y-2 text-sm text-slate-700">
+                            <li><strong>Runtime & Framework:</strong> .NET 10 (ASP.NET Core Web API)</li>
+                            <li><strong>Architecture:</strong> Clean Architecture (4 Layers)</li>
+                            <li><strong>Design Pattern:</strong> CQRS + MediatR (Pipeline Behaviors)</li>
+                            <li><strong>Validation:</strong> FluentValidation (tích hợp ValidationBehavior)</li>
+                            <li><strong>ORM & Database:</strong> Entity Framework Core 10 + Npgsql (PostgreSQL)</li>
+                            <li><strong>Mapping:</strong> Mapster hoặc AutoMapper</li>
+                            <li><strong>Authentication:</strong> JWT Bearer + Refresh Token, Identity</li>
+                            <li><strong>Background Jobs:</strong> Hangfire / Quartz.NET (nhắc hạn trả, tự động hủy đơn quá hạn)</li>
+                            <li><strong>Exporting:</strong> ClosedXML / EPPlus (Excel), QuestPDF (PDF)</li>
+                        </ul>
+                    </div>
+
+                    <!-- Frontend Stack -->
+                    <div class="bg-slate-50 rounded-lg p-5 border border-slate-200">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2 mb-3">
+                            <span class="w-2 h-2 rounded-full bg-cyan-600"></span>
+                            Frontend Stack (Modern React)
+                        </h3>
+                        <ul class="space-y-2 text-sm text-slate-700">
+                            <li><strong>Core & Build Tool:</strong> React 19 + TypeScript + Vite</li>
+                            <li><strong>Styling & UI:</strong> Tailwind CSS v4 + Shadcn/UI (Radix Primitives)</li>
+                            <li><strong>HTTP Client:</strong> Axios (với Request/Response Interceptors xử lý JWT Refresh)</li>
+                            <li><strong>Server State & Caching:</strong> TanStack Query (React Query v5)</li>
+                            <li><strong>Client State:</strong> Zustand (quản lý Giỏ mượn sách, Auth, Theme)</li>
+                            <li><strong>Form & Validation:</strong> React Hook Form + Zod</li>
+                            <li><strong>Routing:</strong> React Router v7 (Protected Routes theo Role)</li>
+                            <li><strong>i18n & Charts:</strong> react-i18next (VI/EN), Recharts (Báo cáo Admin)</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Backend Architecture -->
+            <section id="kien-truc-be" class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <div class="border-b border-slate-100 pb-4 mb-6">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Phần 2</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-1">Kiến trúc Backend (.NET 10 Clean Architecture & CQRS)</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                    <div>
+                        <h3 class="font-semibold text-slate-900 mb-3">Cấu trúc thư mục Solution</h3>
+                        <pre class="bg-slate-900 text-slate-100 p-4 rounded-lg text-xs overflow-x-auto leading-relaxed"><code>LibrarySystem.sln
+├── src/
+│   ├── Library.Domain/              # Core Entities, ValueObjects, Enums, Domain Events
+│   │   ├── Entities/                # Book, BookCopy, LoanRequest, LoanDetail, User...
+│   │   ├── Enums/                   # LoanStatus, BookCondition, UserRole...
+│   │   └── Exceptions/              # BusinessRuleException, NotFoundException
+│   │
+│   ├── Library.Application/         # Use Cases (CQRS), Interfaces, Validators
+│   │   ├── Common/
+│   │   │   ├── Behaviors/           # ValidationBehavior, LoggingBehavior, TransactionBehavior
+│   │   │   └── Interfaces/          # IApplicationDbContext, IEmailService, IZaloService
+│   │   ├── Features/
+│   │   │   ├── Books/               # Commands (CreateBook, ImportExcel) & Queries (SearchBooks)
+│   │   │   ├── Loans/               # Commands (CreateLoan, CancelLoan, ExtendLoan, ReturnBook)
+│   │   │   └── Reports/             # Queries (GetBorrowStats, ExportReportPdf)
+│   │   └── DependencyInjection.cs
+│   │
+│   ├── Library.Infrastructure/      # EF Core, PostgreSQL, External Services
+│   │   ├── Persistence/             # AppDbContext, Configurations, Migrations
+│   │   ├── Services/                # EmailService, ZaloZnsService, ExcelExportService
+│   │   └── BackgroundJobs/          # AutoCancelLoanJob, OverdueReminderJob
+│   │
+│   └── Library.API/                 # Controllers, Middlewares, Program.cs
+│       ├── Controllers/             # BooksController, LoansController, AuthController...
+│       ├── Middlewares/             # GlobalExceptionHandler (ProblemDetails)
+│       └── Program.cs</code></pre>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h3 class="font-semibold text-slate-900">Luồng xử lý MediatR Pipeline & FluentValidation</h3>
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-slate-700 space-y-2">
+                            <p><strong>1. Request Entry:</strong> Controller nhận HTTP Request, đóng gói thành <code>Command</code> hoặc <code>Query</code> và gọi <code>_mediator.Send(command)</code>.</p>
+                            <p><strong>2. ValidationBehavior:</strong> Tự động chạy các rule của <code>FluentValidation</code> trước khi vào Handler. Nếu lỗi, ném <code>ValidationException</code> trả về HTTP 400 chuẩn RFC 7807.</p>
+                            <p><strong>3. TransactionBehavior:</strong> Mở Database Transaction với các <code>Command</code> ghi dữ liệu (ví dụ: Tạo đơn mượn đồng thời trừ số lượng sách khả dụng) đảm bảo tính toàn vẹn ACID.</p>
+                            <p><strong>4. Domain Events:</strong> Khi đơn mượn được tự động duyệt hoặc trả sách, phát sự kiện <code>LoanApprovedEvent</code> để gửi thông báo Web/Email/Zalo bất đồng bộ.</p>
+                        </div>
+
+                        <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-slate-700">
+                            <h4 class="font-semibold text-amber-900 mb-1">Tối ưu tìm kiếm tiếng Việt trên PostgreSQL</h4>
+                            <p>Sử dụng extension <code>unaccent</code> và <code>pg_trgm</code> (Trigram) của PostgreSQL kết hợp GIN Index để hỗ trợ tìm kiếm không dấu và gợi ý khi gõ sai chính tả (Fuzzy Search) cực nhanh.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: Frontend Architecture -->
+            <section id="kien-truc-fe" class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <div class="border-b border-slate-100 pb-4 mb-6">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Phần 3</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-1">Kiến trúc Frontend (React + Axios + Tailwind CSS)</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="font-semibold text-slate-900 mb-3">Cấu trúc thư mục Feature-based</h3>
+                        <pre class="bg-slate-900 text-slate-100 p-4 rounded-lg text-xs overflow-x-auto leading-relaxed"><code>src/
+├── api/
+│   ├── axiosClient.ts       # Cấu hình baseURL, Interceptors (gắn Token, Auto Refresh 401)
+│   ├── bookApi.ts           # Các hàm gọi API sách
+│   └── loanApi.ts           # Các hàm gọi API mượn/trả/gia hạn
+├── components/
+│   ├── ui/                  # Button, Input, Modal, Badge, Table (Tailwind + Shadcn)
+│   └── shared/              # BookCard, SearchBarWithSuggest, NotificationBell
+├── features/
+│   ├── auth/                # Login, Register, ForgotPassword, OTPVerify
+│   ├── catalog/             # BookList, BookDetail, FilterSidebar, Reviews
+│   ├── borrow-cart/         # CartDrawer, CheckoutModal (Chọn ngày nhận, ghi chú)
+│   ├── my-books/            # ActiveLoans, PendingRequests, BorrowHistory, ExtendModal
+│   ├── support/             # FAQPage, SupportTicketForm, SystemNews
+│   └── admin/               # BookManager, ImportExcel, ReturnCounter, ReportsDashboard
+├── stores/
+│   ├── useAuthStore.ts      # Lưu User info, Roles, Permissions
+│   └── useCartStore.ts      # Giỏ sách mượn (Persist LocalStorage)
+└── routes/
+    └── AppRoutes.tsx        # Phân quyền PublicRoute, UserRoute, LibrarianRoute</code></pre>
+                    </div>
+
+                    <div class="space-y-4 text-sm text-slate-700">
+                        <h3 class="font-semibold text-slate-900">Chi tiết kỹ thuật Frontend</h3>
+                        <div class="p-4 rounded-lg border border-slate-200 space-y-2">
+                            <p class="font-semibold text-slate-900">Axios Interceptor & Token Rotation:</p>
+                            <p>Tự động đính kèm <code>Authorization: Bearer &lt;token&gt;</code> vào mọi request. Khi gặp lỗi <code>401 Unauthorized</code>, tự động gọi API <code>/auth/refresh-token</code>, xếp hàng đợi các request đang chờ và thực thi lại mượt mà.</p>
+                        </div>
+                        <div class="p-4 rounded-lg border border-slate-200 space-y-2">
+                            <p class="font-semibold text-slate-900">UX Tìm kiếm & Giỏ mượn:</p>
+                            <p>Sử dụng <code>useDebounce</code> (300ms) cho thanh tìm kiếm gợi ý từ khóa. Giỏ mượn lưu trạng thái qua Zustand, hiển thị badge số lượng cuốn đã chọn và chặn thêm nếu vượt quá giới hạn quy định.</p>
+                        </div>
+                        <div class="p-4 rounded-lg border border-slate-200 space-y-2">
+                            <p class="font-semibold text-slate-900">Cảnh báo trực quan (Visual Indicators):</p>
+                            <p>Badge trạng thái bằng Tailwind: <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-medium">Còn sách</span>, <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-medium">Sắp hết hạn (còn 2 ngày)</span>, <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-xs font-medium">Quá hạn</span>.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 4: Database Schema -->
+            <section id="database" class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <div class="border-b border-slate-100 pb-4 mb-6">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Phần 4</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-1">Thiết kế Cơ sở dữ liệu (PostgreSQL)</h2>
+                </div>
+                <p class="text-sm text-slate-600 mb-4">
+                    Hệ thống áp dụng mô hình quản lý kết hợp giữa <strong>Đầu sách (Books)</strong> và <strong>Bản sao cá biệt (BookCopies)</strong> để vừa quản lý tồn kho tổng quan, vừa theo dõi tình trạng vật lý (mới/cũ/hư hỏng/mất) của từng cuốn sách khi mượn trả.
+                </p>
+
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200 text-sm border border-slate-200 rounded-lg">
+                        <thead class="bg-slate-100 text-slate-700 font-semibold">
+                            <tr>
+                                <th class="px-4 py-3 text-left">Bảng (Table)</th>
+                                <th class="px-4 py-3 text-left">Các trường chính (Columns)</th>
+                                <th class="px-4 py-3 text-left">Mô tả & Ràng buộc</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-white">
+                            <tr>
+                                <td class="px-4 py-3 font-mono font-semibold text-blue-700">users</td>
+                                <td class="px-4 py-3 font-mono text-xs">id, student_code (MSSV), full_name, email, phone, card_photo_url, role, status, password_hash, password_updated_at</td>
+                                <td class="px-4 py-3 text-slate-600">Quản lý Sinh viên, Giảng viên, Thủ thư, Admin. <code>status</code>: Pending, Active, Locked, Cancelled.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-mono font-semibold text-blue-700">books</td>
+                                <td class="px-4 py-3 font-mono text-xs">id, code, title, isbn, author_id, category_id, publisher_id, shelf_id, publish_year, page_count, price, cover_url, description, total_qty, available_qty, reserved_qty, damaged_qty, borrow_count, is_active</td>
+                                <td class="px-4 py-3 text-slate-600">Quản lý thông tin đầu sách. Hỗ trợ xóa mềm (<code>is_active = false</code>) để bảo toàn lịch sử mượn trả.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-mono font-semibold text-blue-700">book_copies</td>
+                                <td class="px-4 py-3 font-mono text-xs">id, book_id, barcode, condition (New, Good, MinorDamage, HeavyDamage, Lost), status (Available, Reserved, Borrowed, Disposed)</td>
+                                <td class="px-4 py-3 text-slate-600">Quản lý từng bản sao vật lý, phục vụ kiểm tra tình trạng lúc giao và nhận trả sách.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-mono font-semibold text-blue-700">categories / authors / publishers / shelves</td>
+                                <td class="px-4 py-3 font-mono text-xs">id, name, code, description / location_zone</td>
+                                <td class="px-4 py-3 text-slate-600">Danh mục chuẩn dùng chung (có thể chọn sẵn hoặc tạo nhanh khi nhập sách).</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-mono font-semibold text-blue-700">loan_requests</td>
+                                <td class="px-4 py-3 font-mono text-xs">id, request_code, user_id, pickup_date, delivery_method, note, status, approved_at, cancel_deadline, created_at</td>
+                                <td class="px-4 py-3 text-slate-600">Đơn đặt mượn. <code>cancel_deadline = created_at + 3 hours</code>. Status: Pending, Approved, Borrowing, Returned, Rejected, Cancelled, PickupExpired.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-mono font-semibold text-blue-700">loan_details</td>
+                                <td class="px-4 py-3 font-mono text-xs">id, loan_request_id, book_id, book_copy_id, borrow_date, due_date, return_date, renewal_count, status, condition_before, condition_after, fine_amount, fine_reason</td>
+                                <td class="px-4 py-3 text-slate-600">Chi tiết từng cuốn trong đơn mượn. Lưu số lần gia hạn (tối đa 3), ngày trả thực tế và tiền phạt/bồi thường.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-mono font-semibold text-blue-700">notifications & settings</td>
+                                <td class="px-4 py-3 font-mono text-xs">id, user_id, type, title, content, channel (Web, Email, Zalo), is_read, sent_at / user_notification_prefs</td>
+                                <td class="px-4 py-3 text-slate-600">Lưu lịch sử thông báo và cấu hình bật/tắt kênh nhận thông báo của từng người dùng.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-mono font-semibold text-blue-700">support_tickets & reviews</td>
+                                <td class="px-4 py-3 font-mono text-xs">tickets: id, user_id, full_name, contact, topic, content, attachment_url, status, reply<br>reviews: id, book_id, user_id, rating, comment</td>
+                                <td class="px-4 py-3 text-slate-600">Hỗ trợ kỹ thuật/góp ý (hỗ trợ ẩn danh) và đánh giá/bình luận sách từ độc giả.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Section 5: Functional Specifications -->
+            <section id="chuc-nang" class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <div class="border-b border-slate-100 pb-4 mb-6">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Phần 5</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-1">Đặc tả Nghiệp vụ Chi tiết (Business Rules)</h2>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- 5.1 Auth & Users -->
+                    <div class="border-l-4 border-blue-600 pl-4">
+                        <h3 class="text-lg font-bold text-slate-900">5.1. Quản lý Tài khoản & Xác thực</h3>
+                        <ul class="mt-2 space-y-1.5 text-sm text-slate-700 list-disc list-inside">
+                            <li><strong>Đối tượng & Phân quyền:</strong> Sinh viên, Giảng viên, Học sinh (Độc giả) và Thủ thư / Quản trị viên (Admin).</li>
+                            <li><strong>Đăng ký & Cấp thẻ:</strong> Hỗ trợ cấp tài khoản theo danh sách từ nhà trường hoặc đăng ký trực tuyến (Họ tên, MSSV/Mã GV, SĐT, Email, Ảnh thẻ).</li>
+                            <li><strong>Xác thực:</strong> Xác thực qua Email / mã OTP điện thoại, kết hợp luồng duyệt thẻ thủ công bởi Thủ thư trước khi kích hoạt quyền mượn.</li>
+                            <li><strong>Bảo mật & Vòng đời thẻ:</strong> Tự động khóa/hủy thẻ khi hết hạn khóa học hoặc không còn sử dụng. Hỗ trợ Quên mật khẩu (Link Email / OTP) và nhắc đổi mật khẩu định kỳ (ví dụ mỗi 180 ngày).</li>
+                        </ul>
+                    </div>
+
+                    <!-- 5.2 Book Catalog -->
+                    <div class="border-l-4 border-indigo-600 pl-4">
+                        <h3 class="text-lg font-bold text-slate-900">5.2. Quản lý Danh mục Sách & Tồn kho</h3>
+                        <ul class="mt-2 space-y-1.5 text-sm text-slate-700 list-disc list-inside">
+                            <li><strong>Trường thông tin:</strong> <em>Bắt buộc:</em> Mã sách (tự sinh theo chuẩn <code>TL-XXXX</code> hoặc nhập tay, kiểm tra trùng theo Mã sách & ISBN), Tên sách, Tác giả, Thể loại, Số lượng. <em>Tùy chọn:</em> NXB, Năm XB, Số trang, Ảnh bìa, Mô tả, Giá bìa (dùng tính bồi thường), Vị trí kệ.</li>
+                            <li><strong>Quản lý tồn kho:</strong> Phân tách rõ 4 chỉ số: <code>Tổng số lượng</code>, <code>Sẵn sàng mượn</code>, <code>Đang giữ chỗ (Chờ nhận)</code>, <code>Hư hỏng/Mất</code>. Nhập sách mới hoặc thanh lý thực hiện qua Phiếu nhập/xuất kho để lưu lịch sử biến động.</li>
+                            <li><strong>Cảnh báo & Import/Export:</strong> Cảnh báo trên Dashboard khi đầu sách có <code>available_qty &lt;= 2</code>. Hỗ trợ nhập/xuất hàng loạt qua file Excel/CSV có kiểm tra dữ liệu (Validation) từng dòng.</li>
+                            <li><strong>Xóa mềm:</strong> Khi ngừng lưu hành sách, hệ thống chuyển trạng thái sang <em>Ẩn/Ngừng lưu hành</em> để không làm mất dữ liệu báo cáo lịch sử.</li>
+                        </ul>
+                    </div>
+
+                    <!-- 5.3 Borrowing Process -->
+                    <div class="border-l-4 border-emerald-600 pl-4">
+                        <h3 class="text-lg font-bold text-slate-900">5.3. Quy trình Đặt & Mượn Sách Trực Tuyến</h3>
+                        <ul class="mt-2 space-y-1.5 text-sm text-slate-700 list-disc list-inside">
+                            <li><strong>Thao tác đặt mượn:</strong> Độc giả có thể bấm "Mượn ngay" hoặc thêm nhiều sách vào <strong>Giỏ mượn</strong> để gửi cùng 1 yêu cầu. Nhập ngày dự kiến nhận sách, hình thức nhận (nhận trực tiếp tại quầy) và ghi chú.</li>
+                            <li><strong>Điều kiện & Giới hạn mượn:</strong>
+                                <ul class="pl-6 list-circle text-slate-600 mt-1 space-y-1">
+                                    <li>Tài khoản đang hoạt động, không có sách quá hạn chưa trả, không nợ tiền phạt/bồi thường.</li>
+                                    <li>Sách còn bản khả dụng (<code>available_qty &gt; 0</code>).</li>
+                                    <li><strong>Giới hạn số lượng:</strong> Hệ thống cấu hình động (<code>SystemConfig: MaxBooksPerRequest</code> / <code>MaxActiveBorrowedBooks</code>) — mặc định cho phép <strong>3 cuốn</strong> (hoặc mở rộng tối đa <strong>8 cuốn</strong> theo cấu hình đơn vị/đối tượng).</li>
+                                </ul>
+                            </li>
+                            <li><strong>Tự động duyệt & Hủy yêu cầu:</strong> Hệ thống tự động kiểm tra điều kiện và chuyển trạng thái sang <strong>Đã duyệt / Chờ nhận</strong> (đồng thời giữ chỗ sách trong kho). Người dùng có quyền <strong>tự hủy yêu cầu trong vòng 3 giờ</strong> kể từ lúc đặt.</li>
+                            <li><strong>Vòng đời trạng thái đơn mượn:</strong> <code>Chờ duyệt</code> → <code>Đã duyệt / Chờ nhận</code> → <code>Đang mượn</code> (khi nhận sách tại quầy) → <code>Đã trả</code>. Ngoại lệ: <code>Từ chối</code>, <code>Đã hủy</code>, <code>Quá hạn lấy</code>.</li>
+                        </ul>
+                    </div>
+
+                    <!-- 5.4 Return & Renewal -->
+                    <div class="border-l-4 border-amber-500 pl-4">
+                        <h3 class="text-lg font-bold text-slate-900">5.4. Quy trình Trả Sách, Phạt & Gia Hạn</h3>
+                        <ul class="mt-2 space-y-1.5 text-sm text-slate-700 list-disc list-inside">
+                            <li><strong>Nhận trả sách tại quầy:</strong> Thủ thư quét mã đơn/mã sách, kiểm tra tình trạng vật lý, ghi nhận ngày trả thực tế và ghi chú hư hỏng (nếu có). Sau khi xác nhận, hệ thống tự động cộng lại <code>available_qty</code> (nếu sách nguyên vẹn).</li>
+                            <li><strong>Công thức tính phạt & bồi thường tự động:</strong>
+                                <ul class="pl-6 list-circle text-slate-600 mt-1 space-y-1">
+                                    <li><strong>Trả muộn:</strong> <code>Số ngày trễ × 1.000 VNĐ/ngày</code>.</li>
+                                    <li><strong>Hư hỏng nhẹ:</strong> Bồi thường <strong>50% giá bìa</strong> sách.</li>
+                                    <li><strong>Hư hỏng nặng hoặc Mất sách:</strong> Bồi thường <strong>100% giá bìa</strong> (nguyên giá gốc).</li>
+                                </ul>
+                            </li>
+                            <li><strong>Gia hạn trực tuyến:</strong> Độc giả gửi yêu cầu gia hạn tại trang <em>"Sách của tôi"</em>. Điều kiện: Sách chưa quá hạn, tài khoản không vi phạm, sách không có người khác đang đặt chờ, số lần gia hạn <code>&lt; 3 lần</code>.</li>
+                            <li><strong>Thời gian xử lý gia hạn:</strong> Cộng thêm tối đa <strong>10 ngày/lần</strong>. Yêu cầu gia hạn được xử lý/duyệt trong vòng <strong>3 giờ</strong> và gửi thông báo kết quả cho độc giả.</li>
+                        </ul>
+                    </div>
+
+                    <!-- 5.5 Notifications & Support -->
+                    <div class="border-l-4 border-rose-500 pl-4">
+                        <h3 class="text-lg font-bold text-slate-900">5.5. Hệ thống Thông báo Đa kênh & Trung tâm Hỗ trợ</h3>
+                        <ul class="mt-2 space-y-1.5 text-sm text-slate-700 list-disc list-inside">
+                            <li><strong>Sự kiện kích hoạt thông báo:</strong> Duyệt/Từ chối đơn mượn; Nhắc sắp đến hạn trả (trước 2–3 ngày); Cảnh báo quá hạn trả; Kết quả gia hạn; Sách đặt trước đã có sẵn; Thông báo bảo trì hệ thống.</li>
+                            <li><strong>Cá nhân hóa kênh nhận:</strong> Người dùng tự cấu hình bật/tắt từng loại thông báo qua 4 kênh: <strong>In-App (Web), Email, SMS, Zalo ZNS</strong>.</li>
+                            <li><strong>Trung tâm hỗ trợ & Tin tức:</strong> Trang FAQ phân loại theo chủ đề; Form gửi ticket hỗ trợ kỹ thuật (kèm upload ảnh lỗi) và Form góp ý ẩn danh; Trang Tin tức/Thông báo bảo trì & sách mới; Hiển thị thông tin liên hệ thư viện cố định ở Footer/Header.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 6: RESTful API Specification -->
+            <section id="api-spec" class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <div class="border-b border-slate-100 pb-4 mb-6">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Phần 6</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-1">Thiết kế RESTful API Endpoints (.NET 10)</h2>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm border border-slate-200 rounded-lg">
+                        <thead class="bg-slate-100 text-slate-700 font-semibold">
+                            <tr>
+                                <th class="px-4 py-2.5 text-left w-24">Method</th>
+                                <th class="px-4 py-2.5 text-left">Endpoint</th>
+                                <th class="px-4 py-2.5 text-left">CQRS Handler / Mô tả</th>
+                                <th class="px-4 py-2.5 text-left w-28">Role</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 font-mono text-xs">
+                            <tr>
+                                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">POST</span></td>
+                                <td class="px-4 py-2.5 text-slate-800">/api/v1/auth/register</td>
+                                <td class="px-4 py-2.5 font-sans text-slate-600">Đăng ký tài khoản mới + upload ảnh thẻ</td>
+                                <td class="px-4 py-2.5 font-sans">Public</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">GET</span></td>
+                                <td class="px-4 py-2.5 text-slate-800">/api/v1/books</td>
+                                <td class="px-4 py-2.5 font-sans text-slate-600"><code>GetBooksQuery</code>: Tìm kiếm không dấu, gợi ý, lọc đa điều kiện, phân trang</td>
+                                <td class="px-4 py-2.5 font-sans">Public</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">GET</span></td>
+                                <td class="px-4 py-2.5 text-slate-800">/api/v1/books/{id}/related</td>
+                                <td class="px-4 py-2.5 font-sans text-slate-600"><code>GetRelatedBooksQuery</code>: Gợi ý sách cùng tác giả / thể loại</td>
+                                <td class="px-4 py-2.5 font-sans">Public</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">POST</span></td>
+                                <td class="px-4 py-2.5 text-slate-800">/api/v1/books/import-excel</td>
+                                <td class="px-4 py-2.5 font-sans text-slate-600"><code>ImportBooksCommand</code>: Nhập danh mục sách hàng loạt từ Excel/CSV</td>
+                                <td class="px-4 py-2.5 font-sans">Admin</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">POST</span></td>
+                                <td class="px-4 py-2.5 text-slate-800">/api/v1/loans</td>
+                                <td class="px-4 py-2.5 font-sans text-slate-600"><code>CreateLoanRequestCommand</code>: Tạo yêu cầu mượn từ giỏ, tự động duyệt & giữ kho</td>
+                                <td class="px-4 py-2.5 font-sans">Reader</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">PUT</span></td>
+                                <td class="px-4 py-2.5 text-slate-800">/api/v1/loans/{id}/cancel</td>
+                                <td class="px-4 py-2.5 font-sans text-slate-600"><code>CancelLoanCommand</code>: Hủy yêu cầu trong vòng 3 giờ kể từ lúc tạo</td>
+                                <td class="px-4 py-2.5 font-sans">Reader</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">POST</span></td>
+                                <td class="px-4 py-2.5 text-slate-800">/api/v1/loans/details/{detailId}/renew</td>
+                                <td class="px-4 py-2.5 font-sans text-slate-600"><code>RequestRenewalCommand</code>: Gửi yêu cầu gia hạn thêm 10 ngày (tối đa 3 lần)</td>
+                                <td class="px-4 py-2.5 font-sans">Reader</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">POST</span></td>
+                                <td class="px-4 py-2.5 text-slate-800">/api/v1/loans/{id}/return</td>
+                                <td class="px-4 py-2.5 font-sans text-slate-600"><code>ProcessBookReturnCommand</code>: Xác nhận trả sách, đánh giá hư hỏng & tính phí phạt</td>
+                                <td class="px-4 py-2.5 font-sans">Librarian</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">GET</span></td>
+                                <td class="px-4 py-2.5 text-slate-800">/api/v1/reports/export</td>
+                                <td class="px-4 py-2.5 font-sans text-slate-600"><code>ExportReportQuery</code>: Xuất báo cáo thống kê ra file Excel (.xlsx) hoặc PDF</td>
+                                <td class="px-4 py-2.5 font-sans">Admin</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Section 7: Background Jobs & Edge Cases -->
+            <section id="xu-ly-ngoai-le" class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <div class="border-b border-slate-100 pb-4 mb-6">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Phần 7</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-1">Tác vụ Chạy ngầm (Background Jobs) & Kiểm soát Ngoại lệ</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+                        <h4 class="font-bold text-slate-900 mb-2">1. Quét nhắc hạn & Quá hạn</h4>
+                        <p class="text-slate-600">Chạy định kỳ lúc 08:00 sáng hàng ngày. Gửi thông báo nhắc nhở trước 2–3 ngày đến hạn và chuyển trạng thái <code>Quá hạn</code> cho các bản ghi trễ hạn.</p>
+                    </div>
+                    <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+                        <h4 class="font-bold text-slate-900 mb-2">2. Tự động xử lý Gia hạn</h4>
+                        <p class="text-slate-600">Job chạy mỗi 15 phút kiểm tra các yêu cầu gia hạn đang chờ xử lý (trong khung 3 giờ), tự động phê duyệt nếu không phát sinh đặt chờ mới.</p>
+                    </div>
+                    <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+                        <h4 class="font-bold text-slate-900 mb-2">3. Thu hồi sách giữ chỗ quá hạn</h4>
+                        <p class="text-slate-600">Nếu quá ngày hẹn nhận sách mà độc giả không đến quầy, tự động chuyển đơn sang <code>Quá hạn lấy</code> và hoàn trả tồn kho khả dụng.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+        Tài liệu Đặc tả Kỹ thuật Hệ thống Quản lý Thư viện • Thiết kế kiến trúc .NET 10 & React Modern Stack
+    </footer>
+
+</body>
+</html>

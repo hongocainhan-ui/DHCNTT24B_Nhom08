@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technical Specification & UI Mockup — Hệ Thống Quản Lý Thư Viện Trực Tuyến</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom scrollbar & utility animations */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .tab-content { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .book-spine {
+      box-shadow: inset 6px 0 12px rgba(0,0,0,0.25), 0 8px 16px -4px rgba(15, 23, 42, 0.15);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast Notification Container (Thay thế alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- ==================== SIDEBAR ĐIỀU HƯỚNG TÀI LIỆU ==================== -->
+    <aside class="w-full lg:w-72 bg-slate-900 text-slate-200 flex-shrink-0 lg:fixed lg:inset-y-0 lg:left-0 z-30 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-800">
+      <!-- Header Brand -->
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between lg:justify-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white font-bold shadow-lg shadow-indigo-500/20">
+          <i data-lucide="book-open-check" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-emerald-400 block">Technical Spec v1.0</span>
+          <h1 class="font-bold text-white text-base leading-tight">UniLib Smart System</h1>
+        </div>
+        <!-- Mobile Menu Toggle -->
+        <button id="mobile-nav-btn" class="lg:hidden p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="sidebar-nav" class="hidden lg:flex flex-col flex-1 p-4 space-y-1.5 overflow-y-auto">
+        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider px-3 pt-2 pb-1">Tài liệu đặc tả kỹ thuật</div>
+
+        <button onclick="switchMainTab('arch')" data-tab="arch" class="nav-btn active flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all text-left bg-indigo-600 text-white shadow-md shadow-indigo-950/50">
+          <i data-lucide="layers" class="w-4 h-4 shrink-0"></i>
+          <span>1. Tổng quan & Kiến trúc</span>
+        </button>
+
+        <button onclick="switchMainTab('db')" data-tab="db" class="nav-btn flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all text-left">
+          <i data-lucide="database" class="w-4 h-4 shrink-0"></i>
+          <span>2. Thiết kế CSDL (PostgreSQL)</span>
+        </button>
+
+        <button onclick="switchMainTab('api')" data-tab="api" class="nav-btn flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all text-left">
+          <i data-lucide="code-2" class="w-4 h-4 shrink-0"></i>
+          <span>3. API, CQRS & Validation</span>
+        </button>
+
+        <div class="pt-4 pb-1 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Trải nghiệm tương tác</div>
+
+        <button onclick="switchMainTab('mockup')" data-tab="mockup" class="nav-btn flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-emerald-300 bg-emerald-950/40 border border-emerald-800/50 hover:bg-emerald-900/50 transition-all text-left">
+          <span class="flex items-center gap-3">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0 text-emerald-400"></i>
+            <span>4. Interactive UI Mockup</span>
+          </span>
+          <span class="px-2 py-0.5 text-[10px] font-bold uppercase bg-emerald-500 text-slate-950 rounded-full">Live</span>
+        </button>
+
+        <!-- Tech Stack Badges -->
+        <div class="mt-auto pt-6">
+          <div class="p-3.5 rounded-xl bg-slate-800/60 border border-slate-700/60 space-y-2.5">
+            <p class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+              <i data-lucide="cpu" class="w-3.5 h-3.5 text-indigo-400"></i> Tech Stack Chuẩn Hóa
+            </p>
+            <div class="flex flex-wrap gap-1.5 text-[11px] font-mono">
+              <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">.NET 10</span>
+              <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">PostgreSQL 17</span>
+              <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">MediatR CQRS</span>
+              <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">FluentValidation</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">React 19</span>
+              <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Tailwind CSS</span>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-1 lg:pl-72 min-w-0">
+      <!-- Top Context Header -->
+      <header class="bg-white border-b border-slate-200 sticky top-0 z-20 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 text-xs text-slate-500">
+            <span>Dự án: Quản lý Thư viện Trực tuyến (Single-Library Scope)</span>
+            <span>•</span>
+            <span class="text-indigo-600 font-medium">Nguồn: BA.docx</span>
+          </div>
+          <h2 id="page-title" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">1. Tổng quan & Kiến trúc Hệ thống (.NET 10 + React 19)</h2>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="switchMainTab('mockup')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>Chạy thử UI Mockup</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Container nội dung 4 Tab -->
+      <div class="p-4 sm:p-8 max-w-7xl mx-auto">
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: TỔNG QUAN & KIẾN TRÚC HỆ THỐNG                                -->
+        <!-- ===================================================================== -->
+        <section id="tab-arch" class="tab-content space-y-8">
+
+          <!-- 1.1 Giải quyết & Chuẩn hóa Nghiệp vụ từ BA.docx -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-6 border-b border-slate-100 bg-gradient-to-r from-indigo-50/70 to-white flex items-center justify-between flex-wrap gap-3">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Business Rule Alignment</span>
+                <h3 class="text-lg font-bold text-slate-900 mt-0.5">1.1 Chuẩn hóa Nghiệp vụ & Giải quyết Điểm mâu thuẫn (BA.docx)</h3>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-200">
+                Đã rà soát 9 nhóm yêu cầu BA
+              </span>
+            </div>
+
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+              <!-- Rule 1 -->
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <div class="flex items-center gap-2 text-indigo-700 font-semibold text-sm">
+                  <i data-lucide="sliders" class="w-4 h-4"></i>
+                  <span>1. Giới hạn mượn sách (3 cuốn vs 8 cuốn trong BA)</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  <strong>Vấn đề từ BA:</strong> Mục 3 ghi tối đa <b>3 cuốn</b>, nhưng Mục 8 ghi giới hạn <b>8 cuốn/yêu cầu</b>.
+                </p>
+                <div class="p-2.5 rounded-lg bg-white border border-indigo-100 text-xs text-slate-700">
+                  <strong>Giải pháp kỹ thuật:</strong> Thiết kế bảng cấu hình động <code class="text-indigo-600 font-mono">SystemConfigs</code> tách bạch 2 tham số theo nhóm đối tượng:
+                  <ul class="list-disc pl-4 mt-1 space-y-0.5 text-slate-600">
+                    <li><b>Sinh viên:</b> Tối đa <code class="font-mono text-slate-900">3 cuốn/phiếu</code> & <code class="font-mono text-slate-900">3 cuốn đang giữ</code>.</li>
+                    <li><b>Giảng viên / NCKH:</b> Tối đa <code class="font-mono text-slate-900">8 cuốn/phiếu</code> & <code class="font-mono text-slate-900">8 cuốn đang giữ</code>.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Rule 2 -->
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <div class="flex items-center gap-2 text-emerald-700 font-semibold text-sm">
+                  <i data-lucide="git-merge" class="w-4 h-4"></i>
+                  <span>2. Luồng duyệt đơn & Hủy yêu cầu trong 3 giờ</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  <strong>Vấn đề từ BA:</strong> Mục 3 ghi "hệ thống tự động duyệt", Mục 8 ghi "Chờ duyệt → Nhận sách", và cho phép hủy trong <b>3 giờ</b>.
+                </p>
+                <div class="p-2.5 rounded-lg bg-white border border-emerald-100 text-xs text-slate-700">
+                  <strong>Giải pháp kỹ thuật:</strong> Áp dụng cơ chế <b>Auto-Approve có điều kiện</b>: Nếu thẻ hợp lệ, không nợ sách/tiền phạt và sách còn bản <code class="font-mono">Available</code>, hệ thống tự chuyển sang <code class="font-mono text-emerald-700">Approved (Chờ nhận)</code> và giữ chỗ 24h. Độc giả được phép hủy trong <b>3 giờ đầu</b> kể từ lúc tạo đơn.
+                </div>
+              </div>
+
+              <!-- Rule 3 -->
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <div class="flex items-center gap-2 text-rose-700 font-semibold text-sm">
+                  <i data-lucide="calculator" class="w-4 h-4"></i>
+                  <span>3. Công thức tính phạt trễ hạn & Bồi thường hư hỏng</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  <strong>Quy tắc BA (Mục 4):</strong> Trễ 1 ngày phạt <b>1.000đ</b>. Hư hỏng nhẹ đền <b>50% giá bìa</b>; hư hỏng nặng hoặc mất đền <b>100% giá bìa</b>.
+                </p>
+                <div class="p-2.5 rounded-lg bg-white border border-rose-100 text-xs font-mono text-slate-800">
+                  TotalFine = (Max(0, ActualReturnDate - DueDate) * 1000) + (BookPrice * DamageRate)
+                  <span class="block text-[11px] font-sans text-slate-500 mt-1">DamageRate: 0.0 (Tốt), 0.5 (Hư nhẹ), 1.0 (Hư nặng/Mất).</span>
+                </div>
+              </div>
+
+              <!-- Rule 4 -->
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <div class="flex items-center gap-2 text-amber-700 font-semibold text-sm">
+                  <i data-lucide="clock" class="w-4 h-4"></i>
+                  <span>4. Quy tắc Gia hạn & Quản lý Bản sao cá biệt</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  <strong>Quy tắc BA (Mục 2, 4, 8):</strong> Gia hạn tối đa <b>10 ngày/lần</b>, tối đa <b>3 lần</b>. Quản lý theo cả đầu sách và từng bản sao vật lý (mã cá biệt/barcode).
+                </p>
+                <div class="p-2.5 rounded-lg bg-white border border-amber-100 text-xs text-slate-700">
+                  <strong>Giải pháp kỹ thuật:</strong> Tách bảng <code class="font-mono">Books</code> (Metadata đầu sách) và <code class="font-mono">BookCopies</code> (Từng cuốn vật lý có Barcode, tình trạng Mới/Cũ/Hỏng/Mất). Gia hạn tự động duyệt ngay nếu sách không có hàng chờ (<code class="font-mono">Reservations</code>) và tài khoản không vi phạm.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1.2 Sơ đồ Clean Architecture (.NET 10) -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Backend Architecture</span>
+              <h3 class="text-lg font-bold text-slate-900 mt-0.5">1.2 Sơ đồ Kiến trúc Clean Architecture (.NET 10) & Luồng xử lý CQRS</h3>
+              <p class="text-sm text-slate-600 mt-1">Áp dụng nguyên tắc Dependency Inversion: Mọi phụ thuộc đều hướng vào lõi <code class="font-mono text-indigo-600">Domain</code>.</p>
+            </div>
+
+            <!-- Visual Clean Architecture Layers -->
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+              <!-- Layer 1: Presentation -->
+              <div class="rounded-2xl border-2 border-slate-200 bg-slate-50 p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">1. WebAPI (Presentation)</span>
+                    <i data-lucide="globe" class="w-4 h-4 text-slate-500"></i>
+                  </div>
+                  <p class="text-xs text-slate-600 mb-3">Điểm tiếp nhận HTTP/REST & WebSocket từ React 19.</p>
+                  <ul class="space-y-1.5 text-xs text-slate-700 font-mono">
+                    <li class="p-1.5 bg-white rounded border border-slate-200">Controllers / Minimal APIs</li>
+                    <li class="p-1.5 bg-white rounded border border-slate-200">GlobalExceptionMiddleware</li>
+                    <li class="p-1.5 bg-white rounded border border-slate-200">JWT Auth & Role Policies</li>
+                    <li class="p-1.5 bg-white rounded border border-slate-200">SignalR NotificationHub</li>
+                  </ul>
+                </div>
+                <div class="mt-3 pt-2 border-t border-slate-200 text-[11px] text-slate-500 flex items-center gap-1">
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-indigo-500"></i> Gửi Command/Query tới MediatR
+                </div>
+              </div>
+
+              <!-- Layer 2: Application -->
+              <div class="rounded-2xl border-2 border-indigo-200 bg-indigo-50/50 p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">2. Application (CQRS)</span>
+                    <i data-lucide="cpu" class="w-4 h-4 text-indigo-600"></i>
+                  </div>
+                  <p class="text-xs text-slate-600 mb-3">Điều phối Use Cases, tách biệt Command (Ghi) & Query (Đọc).</p>
+                  <ul class="space-y-1.5 text-xs text-slate-700 font-mono">
+                    <li class="p-1.5 bg-white rounded border border-indigo-100">MediatR Pipeline Behaviors</li>
+                    <li class="p-1.5 bg-white rounded border border-indigo-100">FluentValidation Rules</li>
+                    <li class="p-1.5 bg-white rounded border border-indigo-100">Commands (Borrow, Return...)</li>
+                    <li class="p-1.5 bg-white rounded border border-indigo-100">Queries (Search, Reports...)</li>
+                  </ul>
+                </div>
+                <div class="mt-3 pt-2 border-t border-indigo-200 text-[11px] text-indigo-700 flex items-center gap-1">
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i> Chỉ phụ thuộc vào Domain
+                </div>
+              </div>
+
+              <!-- Layer 3: Domain -->
+              <div class="rounded-2xl border-2 border-emerald-300 bg-emerald-50/60 p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">3. Domain (Core)</span>
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                  </div>
+                  <p class="text-xs text-slate-600 mb-3">Trái tim nghiệp vụ, không phụ thuộc thư viện bên ngoài.</p>
+                  <ul class="space-y-1.5 text-xs text-slate-700 font-mono">
+                    <li class="p-1.5 bg-white rounded border border-emerald-100">Entities & Aggregate Roots</li>
+                    <li class="p-1.5 bg-white rounded border border-emerald-100">Value Objects (ISBN, Money)</li>
+                    <li class="p-1.5 bg-white rounded border border-emerald-100">Domain Events (BookOverdue)</li>
+                    <li class="p-1.5 bg-white rounded border border-emerald-100">Repository Interfaces</li>
+                  </ul>
+                </div>
+                <div class="mt-3 pt-2 border-t border-emerald-200 text-[11px] text-emerald-700 flex items-center gap-1">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Zero External Dependencies
+                </div>
+              </div>
+
+              <!-- Layer 4: Infrastructure -->
+              <div class="rounded-2xl border-2 border-amber-200 bg-amber-50/50 p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-bold">4. Infrastructure</span>
+                    <i data-lucide="server" class="w-4 h-4 text-amber-600"></i>
+                  </div>
+                  <p class="text-xs text-slate-600 mb-3">Triển khai CSDL PostgreSQL, Background Jobs & Tích hợp.</p>
+                  <ul class="space-y-1.5 text-xs text-slate-700 font-mono">
+                    <li class="p-1.5 bg-white rounded border border-amber-100">EF Core 10 + Npgsql + Dapper</li>
+                    <li class="p-1.5 bg-white rounded border border-amber-100">Hangfire (Nhắc hạn trả sách)</li>
+                    <li class="p-1.5 bg-white rounded border border-amber-100">Zalo ZNS / SMTP / SMS Service</li>
+                    <li class="p-1.5 bg-white rounded border border-amber-100">ClosedXML (Excel) & QuestPDF</li>
+                  </ul>
+                </div>
+                <div class="mt-3 pt-2 border-t border-amber-200 text-[11px] text-amber-700 flex items-center gap-1">
+                  <i data-lucide="database" class="w-3.5 h-3.5"></i> PostgreSQL unaccent & pg_trgm
+                </div>
+              </div>
+            </div>
+
+            <!-- Cấu trúc thư mục Backend & Frontend -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+              <div class="bg-slate-900 rounded-xl p-4 text-slate-200 font-mono text-xs overflow-x-auto">
+                <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-700">
+                  <span class="text-indigo-400 font-semibold">Backend Solution (.NET 10)</span>
+                  <span class="text-slate-400">UniLib.sln</span>
+                </div>
+<pre class="leading-relaxed text-slate-300">src/
+├── <span class="text-emerald-400">UniLib.Domain/</span>
+│   ├── Entities/          <span class="text-slate-500"># Book, BookCopy, BorrowRequest, Fine...</span>
+│   ├── Enums/             <span class="text-slate-500"># BorrowStatus, CopyCondition, CardStatus</span>
+│   ├── Events/            <span class="text-slate-500"># BorrowApprovedEvent, BookReturnedEvent</span>
+│   └── Interfaces/        <span class="text-slate-500"># IUnitOfWork, IBookRepository</span>
+├── <span class="text-indigo-400">UniLib.Application/</span>
+│   ├── Common/Behaviors/  <span class="text-slate-500"># ValidationBehavior, LoggingBehavior</span>
+│   ├── Features/
+│   │   ├── Books/         <span class="text-slate-500"># SearchBooksQuery, ImportBooksCommand</span>
+│   │   ├── Borrows/       <span class="text-slate-500"># CreateBorrowCommand + Validator</span>
+│   │   ├── Returns/       <span class="text-slate-500"># ProcessReturnCommand (Tính phạt)</span>
+│   │   └── Renewals/      <span class="text-slate-500"># RequestRenewalCommand</span>
+├── <span class="text-amber-400">UniLib.Infrastructure/</span>
+│   ├── Persistence/       <span class="text-slate-500"># AppDbContext, Configurations, Migrations</span>
+│   ├── BackgroundJobs/    <span class="text-slate-500"># DueDateReminderJob, ExpirePickupJob</span>
+│   └── Services/          <span class="text-slate-500"># ZaloNotificationService, ExcelExporter</span>
+└── <span class="text-sky-400">UniLib.WebAPI/</span>
+    ├── Controllers/       <span class="text-slate-500"># Auth, Books, Borrows, Reports, Support</span>
+    └── Hubs/              <span class="text-slate-500"># LibraryNotificationHub (SignalR)</span></pre>
+              </div>
+
+              <div class="bg-slate-900 rounded-xl p-4 text-slate-200 font-mono text-xs overflow-x-auto">
+                <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-700">
+                  <span class="text-emerald-400 font-semibold">Frontend SPA (React 19 + Vite)</span>
+                  <span class="text-slate-400">unilib-web/</span>
+                </div>
+<pre class="leading-relaxed text-slate-300">src/
+├── <span class="text-sky-400">api/</span>
+│   ├── axiosClient.ts     <span class="text-slate-500"># Interceptors, Auto Refresh Token, Error Toast</span>
+│   ├── bookApi.ts         <span class="text-slate-500"># Search, Filter, Detail, Reviews</span>
+│   └── borrowApi.ts       <span class="text-slate-500"># Cart Checkout, Cancel (3h), Renewal</span>
+├── <span class="text-indigo-400">stores/</span>
+│   ├── useAuthStore.ts    <span class="text-slate-500"># Zustand: User Profile, Role, CardStatus</span>
+│   └── useBorrowCart.ts   <span class="text-slate-500"># Zustand: Giỏ mượn sách tạm thời</span>
+├── <span class="text-emerald-400">features/</span>
+│   ├── catalog/           <span class="text-slate-500"># Tìm kiếm thông minh, Lọc đa điều kiện</span>
+│   ├── my-books/          <span class="text-slate-500"># Sách đang mượn, Gia hạn, Lịch sử</span>
+│   ├── admin-circulation/ <span class="text-slate-500"># Quầy thủ thư: Trả sách & Tính phạt</span>
+│   └── reports/           <span class="text-slate-500"># Biểu đồ thống kê & Xuất Excel/PDF</span>
+└── <span class="text-amber-400">hooks/</span>
+    └── useSignalR.ts      <span class="text-slate-500"># Real-time thông báo duyệt đơn / sắp hết hạn</span></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: THIẾT KẾ CƠ SỞ DỮ LIỆU (POSTGRESQL DATABASE SCHEMA)            -->
+        <!-- ===================================================================== -->
+        <section id="tab-db" class="tab-content hidden space-y-8">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">PostgreSQL 17 Relational Schema</span>
+                <h3 class="text-lg font-bold text-slate-900 mt-0.5">2.1 Sơ đồ Quan hệ Thực thể (ERD) & Chi tiết Bảng Dữ liệu</h3>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 font-mono">Extension: unaccent</span>
+                <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 font-mono">Extension: pg_trgm</span>
+              </div>
+            </div>
+
+            <!-- Visual ERD Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+              <!-- Table: Users -->
+              <div class="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-sm">
+                <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between">
+                  <span class="font-mono font-bold text-sm flex items-center gap-2"><i data-lucide="user" class="w-4 h-4 text-emerald-400"></i> users</span>
+                  <span class="text-[11px] bg-slate-700 px-2 py-0.5 rounded">Tài khoản & Thẻ</span>
+                </div>
+                <div class="p-3.5 text-xs font-mono space-y-1.5">
+                  <div class="flex justify-between"><span class="text-amber-600 font-bold">PK id</span><span class="text-slate-500">uuid</span></div>
+                  <div class="flex justify-between"><span class="text-indigo-600">UK member_code</span><span class="text-slate-500">varchar(20) // MSSV/MGV</span></div>
+                  <div class="flex justify-between"><span>full_name</span><span class="text-slate-500">varchar(150)</span></div>
+                  <div class="flex justify-between"><span>email / phone</span><span class="text-slate-500">varchar (Unique)</span></div>
+                  <div class="flex justify-between"><span>avatar_card_url</span><span class="text-slate-500">text // Ảnh thẻ</span></div>
+                  <div class="flex justify-between"><span>role</span><span class="text-slate-500">Student | Lecturer | Admin</span></div>
+                  <div class="flex justify-between"><span>card_status</span><span class="text-slate-500">Pending | Active | Locked | Revoked</span></div>
+                  <div class="flex justify-between"><span>notify_channels</span><span class="text-slate-500">jsonb // Web,Email,SMS,Zalo</span></div>
+                </div>
+              </div>
+
+              <!-- Table: Books -->
+              <div class="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-sm">
+                <div class="bg-indigo-700 text-white px-4 py-2.5 flex items-center justify-between">
+                  <span class="font-mono font-bold text-sm flex items-center gap-2"><i data-lucide="book" class="w-4 h-4 text-indigo-200"></i> books</span>
+                  <span class="text-[11px] bg-indigo-800 px-2 py-0.5 rounded">Đầu sách (Title)</span>
+                </div>
+                <div class="p-3.5 text-xs font-mono space-y-1.5">
+                  <div class="flex justify-between"><span class="text-amber-600 font-bold">PK id</span><span class="text-slate-500">uuid</span></div>
+                  <div class="flex justify-between"><span class="text-indigo-600">UK book_code / isbn</span><span class="text-slate-500">varchar(30)</span></div>
+                  <div class="flex justify-between"><span>title</span><span class="text-slate-500">varchar(255)</span></div>
+                  <div class="flex justify-between"><span class="text-emerald-600">search_vector</span><span class="text-slate-500">tsvector (unaccent)</span></div>
+                  <div class="flex justify-between"><span class="text-sky-600">FK category_id, publisher_id</span><span class="text-slate-500">uuid</span></div>
+                  <div class="flex justify-between"><span>publish_year / pages</span><span class="text-slate-500">int</span></div>
+                  <div class="flex justify-between"><span>cover_price</span><span class="text-slate-500">numeric(12,2)</span></div>
+                  <div class="flex justify-between"><span>shelf_location</span><span class="text-slate-500">varchar(50) // Kệ A1-02</span></div>
+                  <div class="flex justify-between"><span>is_active</span><span class="text-slate-500">boolean // Ẩn/Ngừng lưu hành</span></div>
+                </div>
+              </div>
+
+              <!-- Table: BookCopies -->
+              <div class="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-sm">
+                <div class="bg-indigo-600 text-white px-4 py-2.5 flex items-center justify-between">
+                  <span class="font-mono font-bold text-sm flex items-center gap-2"><i data-lucide="copy" class="w-4 h-4 text-indigo-200"></i> book_copies</span>
+                  <span class="text-[11px] bg-indigo-700 px-2 py-0.5 rounded">Bản sao cá biệt</span>
+                </div>
+                <div class="p-3.5 text-xs font-mono space-y-1.5">
+                  <div class="flex justify-between"><span class="text-amber-600 font-bold">PK id</span><span class="text-slate-500">uuid</span></div>
+                  <div class="flex justify-between"><span class="text-sky-600">FK book_id</span><span class="text-slate-500">uuid → books.id</span></div>
+                  <div class="flex justify-between"><span class="text-indigo-600">UK barcode</span><span class="text-slate-500">varchar(40) // Mã cá biệt</span></div>
+                  <div class="flex justify-between"><span>condition</span><span class="text-slate-500">New | Good | MinorDamage | Lost</span></div>
+                  <div class="flex justify-between"><span>status</span><span class="text-slate-500">Available | Reserved | Borrowed</span></div>
+                  <div class="flex justify-between"><span>import_batch_id</span><span class="text-slate-500">uuid // Phiếu nhập kho</span></div>
+                </div>
+              </div>
+
+              <!-- Table: BorrowRequests & BorrowItems -->
+              <div class="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-sm">
+                <div class="bg-emerald-700 text-white px-4 py-2.5 flex items-center justify-between">
+                  <span class="font-mono font-bold text-sm flex items-center gap-2"><i data-lucide="file-check" class="w-4 h-4 text-emerald-200"></i> borrow_requests & items</span>
+                  <span class="text-[11px] bg-emerald-800 px-2 py-0.5 rounded">Giao dịch Mượn</span>
+                </div>
+                <div class="p-3.5 text-xs font-mono space-y-1.5">
+                  <div class="flex justify-between"><span class="text-amber-600 font-bold">PK id</span><span class="text-slate-500">uuid</span></div>
+                  <div class="flex justify-between"><span class="text-sky-600">FK user_id</span><span class="text-slate-500">uuid → users.id</span></div>
+                  <div class="flex justify-between"><span>request_code</span><span class="text-slate-500">varchar(20) // BR-2026-001</span></div>
+                  <div class="flex justify-between"><span>expected_pickup_at</span><span class="text-slate-500">timestamptz</span></div>
+                  <div class="flex justify-between"><span>cancel_deadline_at</span><span class="text-slate-500">timestamptz (+3 hours)</span></div>
+                  <div class="flex justify-between"><span>status</span><span class="text-slate-500">Pending | Approved | Borrowing | Returned | Cancelled</span></div>
+                  <div class="pt-1 border-t border-slate-100 text-slate-600">
+                    <b>borrow_items:</b> copy_id, due_date, returned_at, renewal_count (max 3)
+                  </div>
+                </div>
+              </div>
+
+              <!-- Table: Fines & Renewals -->
+              <div class="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-sm">
+                <div class="bg-rose-700 text-white px-4 py-2.5 flex items-center justify-between">
+                  <span class="font-mono font-bold text-sm flex items-center gap-2"><i data-lucide="receipt" class="w-4 h-4 text-rose-200"></i> fines & renewals</span>
+                  <span class="text-[11px] bg-rose-800 px-2 py-0.5 rounded">Phạt & Gia hạn</span>
+                </div>
+                <div class="p-3.5 text-xs font-mono space-y-1.5">
+                  <div class="flex justify-between"><span class="text-amber-600 font-bold">PK id</span><span class="text-slate-500">uuid</span></div>
+                  <div class="flex justify-between"><span class="text-sky-600">FK borrow_item_id</span><span class="text-slate-500">uuid</span></div>
+                  <div class="flex justify-between"><span>overdue_days</span><span class="text-slate-500">int (x 1.000đ)</span></div>
+                  <div class="flex justify-between"><span>damage_fee</span><span class="text-slate-500">numeric (0% | 50% | 100%)</span></div>
+                  <div class="flex justify-between"><span>total_amount</span><span class="text-slate-500">numeric(12,2)</span></div>
+                  <div class="flex justify-between"><span>is_paid</span><span class="text-slate-500">boolean</span></div>
+                  <div class="pt-1 border-t border-slate-100 text-slate-600">
+                    <b>renewals:</b> old_due_date, new_due_date (+10d), status
+                  </div>
+                </div>
+              </div>
+
+              <!-- Table: Notifications & Support -->
+              <div class="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-sm">
+                <div class="bg-amber-600 text-white px-4 py-2.5 flex items-center justify-between">
+                  <span class="font-mono font-bold text-sm flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4 text-amber-100"></i> notifications & tickets</span>
+                  <span class="text-[11px] bg-amber-700 px-2 py-0.5 rounded">Thông báo & Hỗ trợ</span>
+                </div>
+                <div class="p-3.5 text-xs font-mono space-y-1.5">
+                  <div class="flex justify-between"><span class="text-amber-600 font-bold">PK id</span><span class="text-slate-500">uuid</span></div>
+                  <div class="flex justify-between"><span class="text-sky-600">FK user_id</span><span class="text-slate-500">uuid (Nullable nếu ẩn danh)</span></div>
+                  <div class="flex justify-between"><span>channel</span><span class="text-slate-500">Web | Email | SMS | Zalo</span></div>
+                  <div class="flex justify-between"><span>type</span><span class="text-slate-500">Approved | DueSoon | Overdue</span></div>
+                  <div class="pt-1 border-t border-slate-100 text-slate-600">
+                    <b>support_tickets:</b> topic, content, attachment_url, is_anonymous, status
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PostgreSQL Full-Text Search & Index Script -->
+            <div class="bg-slate-900 rounded-xl p-5 text-slate-200 font-mono text-xs overflow-x-auto">
+              <div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-700">
+                <span class="text-emerald-400 font-semibold">PostgreSQL Optimization: Tìm kiếm không dấu & Sửa lỗi chính tả (BA Mục 2 & 7)</span>
+                <span class="text-slate-400">init_search_extensions.sql</span>
+              </div>
+<pre class="leading-relaxed text-slate-300"><span class="text-slate-500">-- 1. Kích hoạt extension hỗ trợ tìm tiếng Việt không dấu & Fuzzy matching</span>
+<span class="text-indigo-400">CREATE EXTENSION IF NOT EXISTS</span> unaccent;
+<span class="text-indigo-400">CREATE EXTENSION IF NOT EXISTS</span> pg_trgm;
+
+<span class="text-slate-500">-- 2. Tạo hàm IMMUTABLE unaccent để đánh chỉ mục GIN hiệu năng cao</span>
+<span class="text-indigo-400">CREATE OR REPLACE FUNCTION</span> immutable_unaccent(text)
+<span class="text-indigo-400">RETURNS</span> text <span class="text-indigo-400">AS</span> $$
+  <span class="text-indigo-400">SELECT</span> public.unaccent('public.unaccent', $1)
+$$ <span class="text-indigo-400">LANGUAGE</span> sql <span class="text-indigo-400">IMMUTABLE PARALLEL SAFE STRICT</span>;
+
+<span class="text-slate-500">-- 3. GIN Index cho tìm kiếm tức thì theo Tên sách, Tác giả, ISBN, Mã sách</span>
+<span class="text-indigo-400">CREATE INDEX</span> idx_books_trgm_search <span class="text-indigo-400">ON</span> books
+<span class="text-indigo-400">USING</span> gin (immutable_unaccent(title || ' ' || isbn || ' ' || book_code) gin_trgm_ops);</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: ĐẶC TẢ API & CQRS / FLUENTVALIDATION (.NET 10)                 -->
+        <!-- ===================================================================== -->
+        <section id="tab-api" class="tab-content hidden space-y-8">
+          <!-- 3.1 Bảng RESTful API Endpoints -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-6 border-b border-slate-100">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">RESTful API Specification</span>
+              <h3 class="text-lg font-bold text-slate-900 mt-0.5">3.1 Danh mục API Endpoints Chuẩn (.NET 10 WebAPI)</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase font-semibold">
+                    <th class="py-3 px-4">Method</th>
+                    <th class="py-3 px-4">Endpoint</th>
+                    <th class="py-3 px-4">CQRS Handler</th>
+                    <th class="py-3 px-4">Mô tả nghiệp vụ (BA)</th>
+                    <th class="py-3 px-4">Role</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 font-mono">
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">POST</span></td>
+                    <td class="py-3 px-4 text-slate-800">/api/v1/auth/register</td>
+                    <td class="py-3 px-4 text-indigo-600">RegisterMemberCommand</td>
+                    <td class="py-3 px-4 font-sans text-slate-600">Đăng ký tài khoản (MSSV, ảnh thẻ), gửi OTP/Email xác thực</td>
+                    <td class="py-3 px-4 font-sans">Public</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold">GET</span></td>
+                    <td class="py-3 px-4 text-slate-800">/api/v1/books/search</td>
+                    <td class="py-3 px-4 text-indigo-600">SearchBooksQuery</td>
+                    <td class="py-3 px-4 font-sans text-slate-600">Tìm kiếm không dấu, gợi ý từ khóa, lọc còn sách/năm/thể loại</td>
+                    <td class="py-3 px-4 font-sans">All</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">POST</span></td>
+                    <td class="py-3 px-4 text-slate-800">/api/v1/books/import-excel</td>
+                    <td class="py-3 px-4 text-indigo-600">ImportBooksExcelCommand</td>
+                    <td class="py-3 px-4 font-sans text-slate-600">Nhập hàng loạt đầu sách & tự sinh mã bản sao cá biệt từ CSV/XLSX</td>
+                    <td class="py-3 px-4 font-sans">Admin</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">POST</span></td>
+                    <td class="py-3 px-4 text-slate-800">/api/v1/borrows</td>
+                    <td class="py-3 px-4 text-indigo-600">CreateBorrowRequestCommand</td>
+                    <td class="py-3 px-4 font-sans text-slate-600">Gửi giỏ mượn sách, kiểm tra nợ sách/số lượng tối đa & tự duyệt</td>
+                    <td class="py-3 px-4 font-sans">Member</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">PATCH</span></td>
+                    <td class="py-3 px-4 text-slate-800">/api/v1/borrows/{id}/cancel</td>
+                    <td class="py-3 px-4 text-indigo-600">CancelBorrowRequestCommand</td>
+                    <td class="py-3 px-4 font-sans text-slate-600">Hủy yêu cầu mượn trong vòng 3 giờ kể từ lúc đặt</td>
+                    <td class="py-3 px-4 font-sans">Member</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">POST</span></td>
+                    <td class="py-3 px-4 text-slate-800">/api/v1/borrow-items/{id}/renew</td>
+                    <td class="py-3 px-4 text-indigo-600">RenewBookItemCommand</td>
+                    <td class="py-3 px-4 font-sans text-slate-600">Gia hạn +10 ngày (tối đa 3 lần, không có người đặt chờ)</td>
+                    <td class="py-3 px-4 font-sans">Member</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">POST</span></td>
+                    <td class="py-3 px-4 text-slate-800">/api/v1/returns/process</td>
+                    <td class="py-3 px-4 text-indigo-600">ProcessBookReturnCommand</td>
+                    <td class="py-3 px-4 font-sans text-slate-600">Trả sách tại quầy, tính phạt 1.000đ/ngày trễ + 50%/100% hư hỏng</td>
+                    <td class="py-3 px-4 font-sans">Admin</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold">GET</span></td>
+                    <td class="py-3 px-4 text-slate-800">/api/v1/reports/export</td>
+                    <td class="py-3 px-4 text-indigo-600">ExportLibraryReportQuery</td>
+                    <td class="py-3 px-4 font-sans text-slate-600">Xuất báo cáo lượt mượn, quá hạn, hư hỏng ra Excel / PDF</td>
+                    <td class="py-3 px-4 font-sans">Admin</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 3.2 Code mẫu C# .NET 10 (CQRS + FluentValidation) & React 19 Axios -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- C# FluentValidation & Command -->
+            <div class="bg-slate-900 rounded-2xl p-5 text-slate-200 font-mono text-xs overflow-x-auto shadow-sm">
+              <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700">
+                <span class="text-indigo-400 font-bold">C# .NET 10 — FluentValidation & MediatR Command</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">CreateBorrowCommand.cs</span>
+              </div>
+<pre class="leading-relaxed text-slate-300"><span class="text-purple-400">public record</span> <span class="text-emerald-400">CreateBorrowRequestCommand</span>(
+    Guid UserId,
+    List&lt;Guid&gt; BookIds,
+    DateTime ExpectedPickupDate,
+    <span class="text-purple-400">string</span>? Note
+) : IRequest&lt;Result&lt;BorrowRequestDto&gt;&gt;;
+
+<span class="text-purple-400">public class</span> <span class="text-emerald-400">CreateBorrowRequestValidator</span> : AbstractValidator&lt;CreateBorrowRequestCommand&gt;
+{
+    <span class="text-purple-400">public</span> CreateBorrowRequestValidator(IUserRepository userRepo, IBorrowRepository borrowRepo)
+    {
+        RuleFor(x =&gt; x.BookIds)
+            .NotEmpty().WithMessage(<span class="text-amber-300">"Vui lòng chọn ít nhất 1 cuốn sách."</span>);
+
+        RuleFor(x =&gt; x).MustAsync(<span class="text-purple-400">async</span> (cmd, ct) =&gt;
+        {
+            <span class="text-purple-400">var</span> user = <span class="text-purple-400">await</span> userRepo.GetByIdAsync(cmd.UserId, ct);
+            <span class="text-purple-400">if</span> (user == <span class="text-purple-400">null</span> || user.CardStatus != CardStatus.Active) <span class="text-purple-400">return false</span>;
+
+            <span class="text-slate-500">// Kiểm tra không nợ sách quá hạn hoặc tiền phạt chưa thanh toán</span>
+            <span class="text-purple-400">if</span> (<span class="text-purple-400">await</span> borrowRepo.HasOverdueOrUnpaidFinesAsync(cmd.UserId, ct))
+                <span class="text-purple-400">return false</span>;
+
+            <span class="text-slate-500">// Sinh viên tối đa 3 cuốn, Giảng viên tối đa 8 cuốn</span>
+            <span class="text-purple-400">int</span> maxAllowed = user.Role == UserRole.Lecturer ? 8 : 3;
+            <span class="text-purple-400">int</span> currentHolding = <span class="text-purple-400">await</span> borrowRepo.CountActiveBooksAsync(cmd.UserId, ct);
+            <span class="text-purple-400">return</span> (currentHolding + cmd.BookIds.Count) &lt;= maxAllowed;
+        }).WithMessage(<span class="text-amber-300">"Vượt quá giới hạn sách mượn hoặc tài khoản đang có vi phạm/nợ sách."</span>);
+    }
+}</pre>
+            </div>
+
+            <!-- React 19 Axios Interceptors -->
+            <div class="bg-slate-900 rounded-2xl p-5 text-slate-200 font-mono text-xs overflow-x-auto shadow-sm">
+              <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700">
+                <span class="text-emerald-400 font-bold">React 19 + TypeScript — Axios Client Interceptors</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">axiosClient.ts</span>
+              </div>
+<pre class="leading-relaxed text-slate-300"><span class="text-purple-400">import</span> axios, { AxiosError } <span class="text-purple-400">from</span> <span class="text-amber-300">'axios'</span>;
+<span class="text-purple-400">import</span> { useAuthStore } <span class="text-purple-400">from</span> <span class="text-amber-300">'../stores/useAuthStore'</span>;
+
+<span class="text-purple-400">export const</span> apiClient = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || <span class="text-amber-300">'https://api.unilib.edu.vn/api/v1'</span>,
+  timeout: 15000,
+  headers: { <span class="text-amber-300">'Content-Type'</span>: <span class="text-amber-300">'application/json'</span> }
+});
+
+<span class="text-slate-500">// Request Interceptor: Đính kèm JWT Bearer Token</span>
+apiClient.interceptors.request.use((config) =&gt; {
+  <span class="text-purple-400">const</span> token = useAuthStore.getState().accessToken;
+  <span class="text-purple-400">if</span> (token) config.headers.Authorization = <span class="text-amber-300">`Bearer ${token}`</span>;
+  <span class="text-purple-400">return</span> config;
+});
+
+<span class="text-slate-500">// Response Interceptor: Xử lý lỗi FluentValidation (400) & Refresh Token (401)</span>
+apiClient.interceptors.response.use(
+  (response) =&gt; response.data,
+  <span class="text-purple-400">async</span> (error: AxiosError&lt;<span class="text-purple-400">any</span>&gt;) =&gt; {
+    <span class="text-purple-400">if</span> (error.response?.status === 400 &amp;&amp; error.response.data?.errors) {
+      <span class="text-slate-500">// Hiển thị thông báo lỗi nghiệp vụ từ FluentValidation</span>
+      <span class="text-purple-400">const</span> firstError = Object.values(error.response.data.errors)[0];
+      console.warn(<span class="text-amber-300">'Validation Error:'</span>, firstError);
+    }
+    <span class="text-purple-400">return</span> Promise.reject(error);
+  }
+);</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 4: INTERACTIVE UI MOCKUP (CHẠY THỰC TẾ TRỰC TIẾP)                 -->
+        <!-- ===================================================================== -->
+        <section id="tab-mockup" class="tab-content hidden space-y-6">
+
+          <!-- Thanh chuyển đổi góc nhìn Mockup (Độc giả vs Thủ thư/Admin) -->
+          <div class="bg-slate-900 text-white p-4 rounded-2xl shadow-md flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span class="flex h-3 w-3 relative">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+              </span>
+              <div>
+                <p class="text-xs text-slate-400">Môi trường giả lập tương tác thực tế (Interactive Prototype)</p>
+                <h3 class="font-bold text-sm sm:text-base">Chọn góc nhìn trải nghiệm hệ thống:</h3>
+              </div>
+            </div>
+
+            <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
+              <button id="btn-role-student" onclick="switchMockupRole('student')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow transition flex items-center gap-2">
+                <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                <span>Cổng Độc Giả (Sinh viên)</span>
+              </button>
+              <button id="btn-role-admin" onclick="switchMockupRole('admin')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-2">
+                <i data-lucide="shield" class="w-4 h-4"></i>
+                <span>Cổng Thủ Thư / Admin</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ==================== GÓC NHÌN 1: CỔNG ĐỘC GIẢ ==================== -->
+          <div id="mockup-student-view" class="space-y-6">
+            <!-- Sub-navigation Cổng Độc Giả -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button onclick="switchStudentSubTab('catalog')" data-stab="catalog" class="s-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 transition flex items-center gap-2">
+                  <i data-lucide="search" class="w-4 h-4"></i> Kho Sách & Tìm Kiếm
+                </button>
+                <button onclick="switchStudentSubTab('mybooks')" data-stab="mybooks" class="s-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+                  <i data-lucide="book-marked" class="w-4 h-4"></i> Sách Của Tôi
+                  <span id="badge-active-loans" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800">2</span>
+                </button>
+                <button onclick="switchStudentSubTab('support')" data-stab="support" class="s-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+                  <i data-lucide="help-circle" class="w-4 h-4"></i> Trung Tâm Hỗ Trợ & FAQ
+                </button>
+              </div>
+
+              <!-- User Info & Giỏ Mượn Button -->
+              <div class="flex items-center gap-3">
+                <div class="hidden sm:flex items-center gap-2 text-xs bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span class="font-semibold text-slate-700">Nguyễn Minh Khoa (SV202401)</span>
+                  <span class="text-slate-400">|</span>
+                  <span class="text-indigo-600 font-medium">Hạn mức: <span id="user-quota-display">2/3</span> cuốn</span>
+                </div>
+
+                <button onclick="toggleCartModal(true)" class="relative inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                  <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                  <span>Giỏ Mượn</span>
+                  <span id="cart-count-badge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-400 text-slate-950">0</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- SUB-TAB A: KHO SÁCH & TÌM KIẾM THÔNG MINH -->
+            <div id="student-sub-catalog" class="space-y-6">
+              <!-- Thanh tìm kiếm & Bộ lọc đa điều kiện -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                  <!-- Search Input (Hỗ trợ không dấu) -->
+                  <div class="md:col-span-5 relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+                    <input id="book-search-input" oninput="filterBooks()" type="text" placeholder="Tìm tên sách, tác giả, ISBN... (hỗ trợ gõ không dấu)" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+                  </div>
+                  <!-- Filter Thể loại -->
+                  <div class="md:col-span-3">
+                    <select id="book-category-filter" onchange="filterBooks()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                      <option value="ALL">Tất cả thể loại</option>
+                      <option value="Công nghệ thông tin">Công nghệ thông tin</option>
+                      <option value="Kinh tế & Quản trị">Kinh tế & Quản trị</option>
+                      <option value="Kỹ năng & Tư duy">Kỹ năng & Tư duy</option>
+                      <option value="Khoa học cơ bản">Khoa học cơ bản</option>
+                    </select>
+                  </div>
+                  <!-- Filter Tình trạng -->
+                  <div class="md:col-span-2">
+                    <select id="book-status-filter" onchange="filterBooks()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                      <option value="ALL">Mọi trạng thái</option>
+                      <option value="AVAILABLE">Còn sách sẵn</option>
+                      <option value="OUT">Tạm hết bản</option>
+                    </select>
+                  </div>
+                  <!-- Sort -->
+                  <div class="md:col-span-2">
+                    <select id="book-sort-filter" onchange="filterBooks()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                      <option value="POPULAR">Mượn nhiều nhất</option>
+                      <option value="NEWEST">Năm XB mới nhất</option>
+                      <option value="TITLE">Tên sách (A-Z)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                  <span>Gợi ý tìm không dấu: thử gõ <button onclick="quickSearch('clean code')" class="text-indigo-600 underline font-medium">clean code</button>, <button onclick="quickSearch('giai thuat')" class="text-indigo-600 underline font-medium">giai thuat</button>, <button onclick="quickSearch('tam ly')" class="text-indigo-600 underline font-medium">tam ly</button></span>
+                  <span id="search-result-count" class="font-medium text-slate-700">Hiển thị 6 đầu sách</span>
+                </div>
+              </div>
+
+              <!-- Grid Danh sách Sách -->
+              <div id="books-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Render bằng JavaScript -->
+              </div>
+            </div>
+
+            <!-- SUB-TAB B: SÁCH CỦA TÔI (ĐANG MƯỢN, CHỜ NHẬN, GIA HẠN, HỦY ĐƠN) -->
+            <div id="student-sub-mybooks" class="hidden space-y-6">
+              <!-- Cảnh báo nhắc hạn trực quan -->
+              <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3">
+                <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                <div class="text-xs sm:text-sm text-amber-900">
+                  <p class="font-bold">Nhắc nhở từ hệ thống thông báo (Email & Zalo):</p>
+                  <p class="mt-0.5 text-amber-800">Bạn có <b>1 cuốn sách sắp đến hạn trả trong 2 ngày tới</b>. Vui lòng trả đúng hạn hoặc bấm <b>Gia hạn (+10 ngày)</b> để tránh phí phạt 1.000đ/ngày.</p>
+                </div>
+              </div>
+
+              <!-- Yêu cầu mượn đang chờ nhận (Có nút Hủy trong 3 giờ) -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <div class="flex items-center justify-between">
+                  <h4 class="font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="clock" class="w-5 h-5 text-indigo-600"></i>
+                    <span>Phiếu Mượn Đã Duyệt / Chờ Nhận Tại Quầy</span>
+                  </h4>
+                  <span class="text-xs text-slate-500">Hủy miễn phí trong vòng 3 giờ sau khi đặt</span>
+                </div>
+                <div id="pending-requests-list" class="space-y-3">
+                  <!-- Render bằng JS -->
+                </div>
+              </div>
+
+              <!-- Danh sách Sách Đang Mượn -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <h4 class="font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="book-open" class="w-5 h-5 text-emerald-600"></i>
+                  <span>Sách Đang Mượn (Theo dõi hạn trả & Gia hạn trực tuyến)</span>
+                </h4>
+                <div id="active-loans-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <!-- Render bằng JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- SUB-TAB C: TRUNG TÂM HỖ TRỢ, FAQ & GÓP Ý -->
+            <div id="student-sub-support" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <!-- Cột trái: FAQ & Thông tin liên hệ -->
+              <div class="lg:col-span-7 space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                  <h4 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                    <i data-lucide="help-circle" class="w-5 h-5 text-indigo-600"></i>
+                    <span>Câu Hỏi Thường Gặp (FAQ — Quy định Thư viện)</span>
+                  </h4>
+                  <div class="space-y-3 text-xs sm:text-sm">
+                    <details class="group p-3.5 rounded-xl bg-slate-50 border border-slate-200" open>
+                      <summary class="font-semibold text-slate-800 cursor-pointer flex justify-between items-center">
+                        <span>1. Tôi được mượn tối đa bao nhiêu cuốn sách và trong bao lâu?</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500"></i>
+                      </summary>
+                      <p class="mt-2 text-slate-600 leading-relaxed">Sinh viên được mượn tối đa <b>3 cuốn</b> cùng lúc (Giảng viên tối đa <b>8 cuốn</b>). Thời hạn mượn mặc định là 14 ngày và có thể tự gia hạn trực tuyến tối đa <b>3 lần</b> (mỗi lần +10 ngày) nếu sách chưa có người khác đặt chờ.</p>
+                    </details>
+                    <details class="group p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <summary class="font-semibold text-slate-800 cursor-pointer flex justify-between items-center">
+                        <span>2. Quy định tính phí phạt trễ hạn và bồi thường hư hỏng sách?</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500"></i>
+                      </summary>
+                      <p class="mt-2 text-slate-600 leading-relaxed">Trả sách quá hạn bị tính phí <b>1.000đ/ngày/cuốn</b>. Nếu làm rách, ướt nhẹ bồi thường <b>50% giá bìa</b>; nếu hư hỏng nặng không thể phục hồi hoặc làm mất sách phải bồi thường <b>100% giá bìa</b>.</p>
+                    </details>
+                    <details class="group p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <summary class="font-semibold text-slate-800 cursor-pointer flex justify-between items-center">
+                        <span>3. Đặt mượn online rồi nhưng đổi ý thì hủy thế nào?</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500"></i>
+                      </summary>
+                      <p class="mt-2 text-slate-600 leading-relaxed">Bạn có thể bấm nút <b>Hủy yêu cầu</b> ngay tại mục "Sách của tôi" trong vòng <b>3 giờ</b> kể từ thời điểm gửi đơn mượn.</p>
+                    </details>
+                  </div>
+                </div>
+
+                <!-- Thông tin liên hệ thư viện -->
+                <div class="bg-indigo-900 text-white rounded-2xl p-6 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                  <div class="space-y-2">
+                    <span class="uppercase tracking-wider text-indigo-300 font-bold">Thông tin liên hệ Thư viện</span>
+                    <p class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-emerald-400"></i> Tòa nhà Thư viện Trung tâm, Tầng 2</p>
+                    <p class="flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4 text-emerald-400"></i> Thứ 2 – Thứ 7: 07:30 – 20:30</p>
+                  </div>
+                  <div class="space-y-2">
+                    <span class="uppercase tracking-wider text-indigo-300 font-bold">Hỗ trợ sự cố kỹ thuật nhanh</span>
+                    <p class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-emerald-400"></i> Hotline: 028.3899.xxxx (Nhánh 102)</p>
+                    <p class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 text-emerald-400"></i> support.library@university.edu.vn</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cột phải: Biểu mẫu gửi yêu cầu hỗ trợ / Góp ý ẩn danh -->
+              <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <h4 class="font-bold text-slate-900 text-base mb-1">Gửi Yêu Cầu Hỗ Trợ / Góp Ý</h4>
+                <p class="text-xs text-slate-500 mb-4">Thủ thư sẽ phản hồi qua Email/Web trong vòng 2 giờ làm việc.</p>
+                <form onsubmit="submitSupportTicket(event)" class="space-y-3.5 text-xs sm:text-sm">
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" id="support-anonymous" class="rounded text-indigo-600 focus:ring-indigo-500" />
+                    <span class="text-xs font-medium text-slate-700">Gửi góp ý ẩn danh (Không lưu thông tin cá nhân)</span>
+                  </label>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Chủ đề hỗ trợ</label>
+                    <select class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                      <option>Sự cố tài khoản / Gia hạn sách</option>
+                      <option>Báo cáo sách hư hỏng / Sai vị trí kệ</option>
+                      <option>Đề xuất mua bổ sung đầu sách mới</option>
+                      <option>Góp ý chất lượng dịch vụ thư viện</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nội dung chi tiết</label>
+                    <textarea id="support-content" required rows="4" placeholder="Mô tả vấn đề bạn đang gặp phải..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                  </div>
+                  <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-sm transition">
+                    Gửi Yêu Cầu Hỗ Trợ
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== GÓC NHÌN 2: CỔNG THỦ THƯ / ADMIN ==================== -->
+          <div id="mockup-admin-view" class="hidden space-y-6">
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+                  <span>Tổng Bản Sách Trong Kho</span>
+                  <span class="p-2 rounded-lg bg-indigo-50 text-indigo-600"><i data-lucide="library" class="w-4 h-4"></i></span>
+                </div>
+                <p id="kpi-total-books" class="text-2xl font-extrabold text-slate-900 mt-2">12,480</p>
+                <p class="text-xs text-emerald-600 mt-1 font-medium">+145 bản mới nhập tháng này</p>
+              </div>
+
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+                  <span>Đang Được Mượn</span>
+                  <span class="p-2 rounded-lg bg-sky-50 text-sky-600"><i data-lucide="book-open-check" class="w-4 h-4"></i></span>
+                </div>
+                <p id="kpi-borrowing" class="text-2xl font-extrabold text-slate-900 mt-2">342</p>
+                <p class="text-xs text-slate-500 mt-1">Tỷ lệ lưu thông: 27.4%</p>
+              </div>
+
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+                  <span>Phiếu Quá Hạn Trả</span>
+                  <span class="p-2 rounded-lg bg-rose-50 text-rose-600"><i data-lucide="alert-circle" class="w-4 h-4"></i></span>
+                </div>
+                <p class="text-2xl font-extrabold text-rose-600 mt-2">18</p>
+                <p class="text-xs text-rose-600 mt-1 font-medium">Đã gửi nhắc Zalo/Email tự động</p>
+              </div>
+
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+                  <span>Quỹ Phạt & Bồi Thường</span>
+                  <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="banknote" class="w-4 h-4"></i></span>
+                </div>
+                <p id="kpi-fines" class="text-2xl font-extrabold text-emerald-700 mt-2">1,450,000đ</p>
+                <p class="text-xs text-slate-500 mt-1">Cập nhật theo thời gian thực</p>
+              </div>
+            </div>
+
+            <!-- Quầy Thủ Thư: Tiếp nhận trả sách & Tính phạt tự động + Biểu đồ -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <!-- Quầy Tiếp Nhận Trả Sách (7 cols) -->
+              <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div>
+                    <span class="text-xs font-bold uppercase text-emerald-600">Circulation Desk</span>
+                    <h4 class="font-bold text-slate-900 text-base">Tiếp Nhận Trả Sách & Tính Phạt Tự Động</h4>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-mono">1.000đ/ngày trễ</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Chọn phiếu sách độc giả mang trả</label>
+                    <select id="admin-return-select" onchange="calculateReturnFine()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-medium">
+                      <option value="0">BR-2026-089 | Clean Code (SV202401) — Trễ 3 ngày</option>
+                      <option value="1">BR-2026-092 | Thiết Kế Hệ Thống (GV0012) — Đúng hạn (0 ngày trễ)</option>
+                      <option value="2">BR-2026-077 | Tâm Lý Học Hành Vi (SV202388) — Trễ 7 ngày</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Đánh giá tình trạng vật lý khi nhận lại</label>
+                    <select id="admin-condition-select" onchange="calculateReturnFine()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-medium">
+                      <option value="GOOD">Bình thường / Nguyên vẹn (0% bồi thường)</option>
+                      <option value="MINOR">Hư hỏng nhẹ: rách trang, ướt nhẹ (50% giá bìa)</option>
+                      <option value="LOST">Hư hỏng nặng / Mất sách (100% giá bìa)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Bảng tính tiền phạt tự động -->
+                <div id="fine-calculation-box" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                  <!-- Render bằng JS -->
+                </div>
+
+                <div class="flex flex-wrap items-center justify-end gap-3">
+                  <button onclick="processAdminReturn()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                    <i data-lucide="check-circle" class="w-4 h-4"></i>
+                    <span>Xác Nhận Trả Sách & Cập Nhật Kho</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Biểu đồ thống kê lượt mượn & Xuất báo cáo (5 cols) -->
+              <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-5">
+                <div>
+                  <div class="flex items-center justify-between mb-4">
+                    <div>
+                      <span class="text-xs font-bold uppercase text-indigo-600">Analytics & Reports</span>
+                      <h4 class="font-bold text-slate-900 text-base">Lượt Mượn Theo Tháng (2026)</h4>
+                    </div>
+                    <div class="flex gap-1.5">
+                      <button onclick="exportMockReport('Excel (.xlsx)')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition flex items-center gap-1">
+                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Excel
+                      </button>
+                      <button onclick="exportMockReport('PDF')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition flex items-center gap-1">
+                        <i data-lucide="file-text" class="w-3.5 h-3.5"></i> PDF
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- CSS Bar Chart -->
+                  <div class="h-44 flex items-end justify-between gap-2 pt-6 px-2 border-b border-slate-200">
+                    <div class="flex-1 flex flex-col items-center gap-1">
+                      <span class="text-[10px] font-bold text-slate-600">420</span>
+                      <div class="w-full bg-indigo-200 rounded-t-lg hover:bg-indigo-500 transition-all" style="height: 55%"></div>
+                      <span class="text-[11px] text-slate-500">T7</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center gap-1">
+                      <span class="text-[10px] font-bold text-slate-600">510</span>
+                      <div class="w-full bg-indigo-300 rounded-t-lg hover:bg-indigo-500 transition-all" style="height: 68%"></div>
+                      <span class="text-[11px] text-slate-500">T8</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center gap-1">
+                      <span class="text-[10px] font-bold text-slate-600">780</span>
+                      <div class="w-full bg-indigo-500 rounded-t-lg hover:bg-indigo-600 transition-all" style="height: 92%"></div>
+                      <span class="text-[11px] text-slate-500">T9</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center gap-1">
+                      <span class="text-[10px] font-bold text-slate-600">690</span>
+                      <div class="w-full bg-indigo-400 rounded-t-lg hover:bg-indigo-600 transition-all" style="height: 82%"></div>
+                      <span class="text-[11px] text-slate-500">T10</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center gap-1">
+                      <span class="text-[10px] font-bold text-slate-600">845</span>
+                      <div class="w-full bg-emerald-500 rounded-t-lg hover:bg-emerald-600 transition-all" style="height: 100%"></div>
+                      <span class="text-[11px] font-bold text-slate-800">T11</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center gap-1">
+                      <span class="text-[10px] font-bold text-slate-600">610</span>
+                      <div class="w-full bg-indigo-500 rounded-t-lg hover:bg-indigo-600 transition-all" style="height: 74%"></div>
+                      <span class="text-[11px] text-slate-500">T12</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Thao tác nhanh quản lý kho sách -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-slate-700">Quản lý Danh mục & Tồn kho:</span>
+                  <button onclick="exportMockReport('Import Excel Mẫu')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i> Nhập Excel Sách Mới
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: CHI TIẾT SÁCH & ĐÁNH GIÁ ==================== -->
+  <div id="book-detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
+        <h3 class="font-bold text-slate-900 text-base">Chi Tiết Đầu Sách & Đánh Giá Độc Giả</h3>
+        <button onclick="closeBookDetail()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="book-detail-body" class="p-6 space-y-6">
+        <!-- Nội dung render động bằng JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GIỎ MƯỢN SÁCH (CHECKOUT) ==================== -->
+  <div id="borrow-cart-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-indigo-50/60">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shopping-bag" class="w-5 h-5 text-indigo-600"></i>
+          <h3 class="font-bold text-slate-900 text-base">Giỏ Mượn Sách Trực Tuyến</h3>
+        </div>
+        <button onclick="toggleCartModal(false)" class="p-1.5 rounded-lg hover:bg-white text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="cart-items-container" class="space-y-2.5 max-h-56 overflow-y-auto">
+          <!-- Render danh sách sách trong giỏ -->
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Ngày dự kiến đến quầy nhận</label>
+            <input type="date" id="pickup-date-input" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Hình thức nhận sách</label>
+            <input type="text" disabled value="Nhận trực tiếp tại Quầy Thư viện" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600" />
+          </div>
+        </div>
+
+        <div class="text-xs">
+          <label class="block font-semibold text-slate-700 mb-1">Ghi chú cho thủ thư (tùy chọn)</label>
+          <input type="text" id="borrow-note-input" placeholder="Ví dụ: Nhận vào giờ nghỉ trưa 11h30..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+          Hệ thống sẽ <b>tự động duyệt</b> ngay nếu thẻ của bạn không có vi phạm. Bạn có thể hủy đơn trong vòng <b>3 giờ</b>.
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="toggleCartModal(false)" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Đóng</button>
+          <button onclick="submitBorrowRequest()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+            Xác Nhận Gửi Yêu Cầu Mượn
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT XỬ LÝ TƯƠNG TÁC ==================== -->
+  <script>
+    // 1. DỮ LIỆU MOCKUP CHUẨN HÓA TỪ BA.DOCX
+    const BOOKS_DATA = [
+      {
+        id: 'b1',
+        code: 'IT-2024-001',
+        isbn: '978-0132350884',
+        title: 'Clean Code: Mã Sạch Và Tư Duy Lập Trình',
+        author: 'Robert C. Martin',
+        category: 'Công nghệ thông tin',
+        publisher: 'NXB Khoa Học & Kỹ Thuật',
+        year: 2024,
+        pages: 464,
+        price: 280000,
+        shelf: 'Kệ A2 - Tầng 1',
+        totalCopies: 10,
+        availableCopies: 4,
+        borrowCount: 312,
+        gradient: 'from-indigo-600 to-blue-800',
+        desc: 'Cuốn sách kinh điển giúp lập trình viên viết mã nguồn dễ đọc, dễ bảo trì, áp dụng nguyên lý SOLID và tái cấu trúc hệ thống chuyên nghiệp.',
+        reviews: [
+          { user: 'Trần Hoàng Nam (KTPM)', rating: 5, comment: 'Sách dịch sát nghĩa, bản in mới đẹp, rất hữu ích cho đồ án tốt nghiệp.' },
+          { user: 'Lê Thu Hà (HTTT)', rating: 5, comment: 'Nên đọc trước khi đi thực tập doanh nghiệp.' }
+        ]
+      },
+      {
+        id: 'b2',
+        code: 'IT-2025-014',
+        isbn: '978-1449373320',
+        title: 'Thiết Kế Hệ Thống Dữ Liệu Lớn (DDIA)',
+        author: 'Martin Kleppmann',
+        category: 'Công nghệ thông tin',
+        publisher: 'NXB Thông Tin & Truyền Thông',
+        year: 2025,
+        pages: 612,
+        price: 360000,
+        shelf: 'Kệ A1 - Tầng 2',
+        totalCopies: 6,
+        availableCopies: 2,
+        borrowCount: 289,
+        gradient: 'from-emerald-600 to-teal-800',
+        desc: 'Phân tích chuyên sâu kiến trúc cơ sở dữ liệu phân tán, replication, partitioning, xử lý luồng và đảm bảo tính nhất quán dữ liệu.',
+        reviews: [
+          { user: 'TS. Phạm Văn Hùng (GV)', rating: 5, comment: 'Tài liệu tham khảo bắt buộc cho môn Kiến trúc phần mềm nâng cao.' }
+        ]
+      },
+      {
+        id: 'b3',
+        code: 'CS-2023-088',
+        isbn: '978-0262033848',
+        title: 'Nhập Môn Giải Thuật & Cấu Trúc Dữ Liệu',
+        author: 'Thomas H. Cormen',
+        category: 'Khoa học cơ bản',
+        publisher: 'NXB Đại Học Quốc Gia',
+        year: 2023,
+        pages: 780,
+        price: 320000,
+        shelf: 'Kệ B1 - Tầng 1',
+        totalCopies: 8,
+        availableCopies: 0,
+        borrowCount: 415,
+        gradient: 'from-slate-700 to-slate-900',
+        desc: 'Giáo trình nền tảng về phân tích độ phức tạp thuật toán, quy hoạch động, đồ thị và cấu trúc cây tìm kiếm.',
+        reviews: [
+          { user: 'Ngô Quốc Bảo', rating: 4, comment: 'Sách hơi dày nhưng giải thích cực kỳ cặn kẽ.' }
+        ]
+      },
+      {
+        id: 'b4',
+        code: 'EC-2024-042',
+        isbn: '978-0374533557',
+        title: 'Tư Duy Nhanh Và Chậm (Tâm Lý Học Hành Vi)',
+        author: 'Daniel Kahneman',
+        category: 'Kỹ năng & Tư duy',
+        publisher: 'NXB Thế Giới',
+        year: 2024,
+        pages: 510,
+        price: 220000,
+        shelf: 'Kệ C3 - Tầng 2',
+        totalCopies: 12,
+        availableCopies: 5,
+        borrowCount: 520,
+        gradient: 'from-amber-600 to-orange-800',
+        desc: 'Khám phá hai hệ thống tư duy chi phối mọi quyết định của con người trong học tập, kinh tế và đời sống.',
+        reviews: [
+          { user: 'Đỗ Mai Anh', rating: 5, comment: 'Cuốn sách hay nhất mình từng mượn tại thư viện trường!' }
+        ]
+      },
+      {
+        id: 'b5',
+        code: 'MG-2025-009',
+        isbn: '978-0804139298',
+        title: 'Từ Tốt Đến Vĩ Đại (Quản Trị Doanh Nghiệp)',
+        author: 'Jim Collins',
+        category: 'Kinh tế & Quản trị',
+        publisher: 'NXB Trẻ',
+        year: 2025,
+        pages: 390,
+        price: 195000,
+        shelf: 'Kệ D1 - Tầng 1',
+        totalCopies: 7,
+        availableCopies: 3,
+        borrowCount: 198,
+        gradient: 'from-rose-600 to-red-800',
+        desc: 'Nghiên cứu công phu về những yếu tố giúp các công ty bứt phá bền vững trong dài hạn.',
+        reviews: []
+      },
+      {
+        id: 'b6',
+        code: 'IT-2025-031',
+        isbn: '978-1617294532',
+        title: 'Microservices & Clean Architecture Trong .NET',
+        author: 'Mark J. Price',
+        category: 'Công nghệ thông tin',
+        publisher: 'NXB Bách Khoa',
+        year: 2025,
+        pages: 540,
+        price: 310000,
+        shelf: 'Kệ A2 - Tầng 2',
+        totalCopies: 5,
+        availableCopies: 2,
+        borrowCount: 164,
+        gradient: 'from-purple-600 to-indigo-900',
+        desc: 'Hướng dẫn thực chiến xây dựng hệ thống phân tán với .NET, CQRS, MediatR, PostgreSQL và Docker.',
+        reviews: [
+          { user: 'Vũ Đình Khang', rating: 5, comment: 'Ví dụ thực tế rõ ràng, áp dụng ngay được vào bài tập lớn.' }
+        ]
+      }
+    ];
+
+    // Trạng thái ứng dụng Mockup
+    let borrowCart = [];
+    const MAX_STUDENT_QUOTA = 3;
+
+    let activeLoans = [
+      {
+        id: 'loan-1',
+        bookTitle: 'Clean Code: Mã Sạch Và Tư Duy Lập Trình',
+        barcode: 'BC-IT001-03',
+        borrowDate: '23/11/2026',
+        dueDate: '07/12/2026',
+        daysRemaining: 2, // Sắp đến hạn (<= 3 ngày)
+        renewalCount: 1,
+        maxRenewals: 3,
+        hasReservationQueue: false
+      },
+      {
+        id: 'loan-2',
+        bookTitle: 'Tư Duy Nhanh Và Chậm (Tâm Lý Học Hành Vi)',
+        barcode: 'BC-EC042-01',
+        borrowDate: '28/11/2026',
+        dueDate: '12/12/2026',
+        daysRemaining: 7,
+        renewalCount: 0,
+        maxRenewals: 3,
+        hasReservationQueue: true // Test case không thể gia hạn do có người đặt chờ
+      }
+    ];
+
+    let pendingRequests = [
+      {
+        id: 'REQ-2026-104',
+        createdAtText: 'Hôm nay, 11:45 (Còn 1h 44p để hủy miễn phí)',
+        pickupDate: '2026-12-06',
+        status: 'Đã duyệt / Chờ nhận tại quầy',
+        canCancel: true,
+        items: ['Thiết Kế Hệ Thống Dữ Liệu Lớn (DDIA)']
+      }
+    ];
+
+    const RETURN_TICKETS_MOCK = [
+      { code: 'BR-2026-089', title: 'Clean Code (SV202401)', overdueDays: 3, bookPrice: 280000 },
+      { code: 'BR-2026-092', title: 'Thiết Kế Hệ Thống (GV0012)', overdueDays: 0, bookPrice: 360000 },
+      { code: 'BR-2026-077', title: 'Tâm Lý Học Hành Vi (SV202388)', overdueDays: 7, bookPrice: 220000 }
+    ];
+
+    let totalFinesCollected = 1450000;
+
+    // 2. HÀM TIỆN ÍCH BỎ DẤU TIẾNG VIỆT (MÔ PHỎNG POSTGRESQL UNACCENT)
+    function removeVietnameseTones(str) {
+      return str
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase();
+    }
+
+    // 3. TOAST NOTIFICATION (KHÔNG DÙNG ALERT)
+    function showToast(title, message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-slate-900 text-white border-emerald-500',
+        warning: 'bg-amber-950 text-amber-50 border-amber-500',
+        error: 'bg-rose-950 text-rose-50 border-rose-500'
+      };
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'warning' ? 'alert-triangle' : 'x-circle';
+      const iconColor = type === 'success' ? 'text-emerald-400' : type === 'warning' ? 'text-amber-400' : 'text-rose-400';
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto p-4 rounded-xl border-l-4 shadow-xl flex items-start gap-3 transition-all transform translate-y-0 ${colors[type]}`;
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" class="w-5 h-5 shrink-0 mt-0.5 ${iconColor}"></i>
+        <div class="text-xs flex-1">
+          <p class="font-bold text-sm">${title}</p>
+          <p class="opacity-90 mt-0.5 leading-relaxed">${message}</p>
+        </div>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // 4. CHUYỂN TAB CHÍNH CỦA TÀI LIỆU
+    function switchMainTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      const titles = {
+        arch: '1. Tổng quan & Kiến trúc Hệ thống (.NET 10 + React 19)',
+        db: '2. Thiết kế Cơ sở dữ liệu (PostgreSQL 17 Schema & Full-Text Search)',
+        api: '3. Đặc tả API, CQRS MediatR & FluentValidation (.NET 10)',
+        mockup: '4. Interactive UI Mockup — Trải nghiệm Hệ thống Thực tế'
+      };
+      document.getElementById('page-title').textContent = titles[tabId];
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+          btn.classList.remove('text-slate-300');
+        } else if (btn.dataset.tab !== 'mockup') {
+          btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+          btn.classList.add('text-slate-300');
+        }
+      });
+
+      // Đóng mobile menu nếu đang mở
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar-nav').classList.add('hidden');
+      }
+    }
+
+    // 5. CHUYỂN VAI TRÒ MOCKUP (ĐỘC GIẢ VS ADMIN)
+    function switchMockupRole(role) {
+      const studentView = document.getElementById('mockup-student-view');
+      const adminView = document.getElementById('mockup-admin-view');
+      const btnStudent = document.getElementById('btn-role-student');
+      const btnAdmin = document.getElementById('btn-role-admin');
+
+      if (role === 'student') {
+        studentView.classList.remove('hidden');
+        adminView.classList.add('hidden');
+        btnStudent.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow transition flex items-center gap-2';
+        btnAdmin.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-2';
+      } else {
+        studentView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+        btnAdmin.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white shadow transition flex items-center gap-2';
+        btnStudent.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-2';
+        calculateReturnFine();
+      }
+      lucide.createIcons();
+    }
+
+    // Sub-tab Cổng độc giả
+    function switchStudentSubTab(subTab) {
+      ['catalog', 'mybooks', 'support'].forEach(t => {
+        document.getElementById(`student-sub-${t}`).classList.add('hidden');
+      });
+      document.getElementById(`student-sub-${subTab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.s-tab-btn').forEach(btn => {
+        if (btn.dataset.stab === subTab) {
+          btn.className = 's-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 transition flex items-center gap-2';
+        } else {
+          btn.className = 's-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition flex items-center gap-2';
+        }
+      });
+      lucide.createIcons();
+    }
+
+    // 6. RENDER & LỌC KHO SÁCH (HỖ TRỢ TÌM KHÔNG DẤU)
+    function quickSearch(keyword) {
+      document.getElementById('book-search-input').value = keyword;
+      filterBooks();
+    }
+
+    function filterBooks() {
+      const keyword = removeVietnameseTones(document.getElementById('book-search-input').value.trim());
+      const category = document.getElementById('book-category-filter').value;
+      const status = document.getElementById('book-status-filter').value;
+      const sortBy = document.getElementById('book-sort-filter').value;
+
+      let filtered = BOOKS_DATA.filter(book => {
+        const searchable = removeVietnameseTones(`${book.title} ${book.author} ${book.code} ${book.isbn}`);
+        const matchKeyword = !keyword || searchable.includes(keyword);
+        const matchCat = category === 'ALL' || book.category === category;
+        const matchStatus = status === 'ALL' || (status === 'AVAILABLE' ? book.availableCopies > 0 : book.availableCopies === 0);
+        return matchKeyword && matchCat && matchStatus;
+      });
+
+      if (sortBy === 'POPULAR') filtered.sort((a, b) => b.borrowCount - a.borrowCount);
+      if (sortBy === 'NEWEST') filtered.sort((a, b) => b.year - a.year);
+      if (sortBy === 'TITLE') filtered.sort((a, b) => a.title.localeCompare(b.title));
+
+      document.getElementById('search-result-count').textContent = `Hiển thị ${filtered.length} đầu sách`;
+      renderBooksGrid(filtered);
+    }
+
+    function renderBooksGrid(books) {
+      const grid = document.getElementById('books-grid');
+      if (books.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500 text-sm">Không tìm thấy đầu sách phù hợp với từ khóa của bạn.</div>`;
+        return;
+      }
+
+      grid.innerHTML = books.map(book => {
+        const isAvailable = book.availableCopies > 0;
+        const inCart = borrowCart.some(item => item.id === book.id);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <!-- Mock Book Cover Header -->
+              <div class="h-36 bg-gradient-to-br ${book.gradient} p-4 text-white flex flex-col justify-between relative book-spine">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="px-2 py-0.5 rounded bg-black/25 font-mono">${book.code}</span>
+                  <span class="px-2 py-0.5 rounded-full font-semibold ${isAvailable ? 'bg-emerald-400 text-slate-950' : 'bg-rose-500 text-white'}">
+                    ${isAvailable ? `Còn ${book.availableCopies}/${book.totalCopies} bản` : 'Tạm hết sách'}
+                  </span>
+                </div>
+                <div>
+                  <p class="text-[11px] uppercase tracking-wider opacity-80">${book.category}</p>
+                  <h5 class="font-bold text-sm sm:text-base line-clamp-2 leading-snug mt-0.5">${book.title}</h5>
+                </div>
+              </div>
+
+              <!-- Book Metadata -->
+              <div class="p-4 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between text-slate-600">
+                  <span class="font-medium text-slate-800 flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5 text-indigo-500"></i> ${book.author}</span>
+                  <span>XB: ${book.year}</span>
+                </div>
+                <div class="flex items-center justify-between text-slate-500 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">
+                  <span class="flex items-center gap-1 text-slate-700 font-medium"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600"></i> ${book.shelf}</span>
+                  <span>${book.borrowCount} lượt mượn</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="p-4 pt-0 flex items-center gap-2">
+              <button onclick="openBookDetail('${book.id}')" class="flex-1 py-2 px-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+                Xem chi tiết
+              </button>
+              <button onclick="addToBorrowCart('${book.id}')" ${!isAvailable || inCart ? 'disabled' : ''} class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
+                inCart
+                  ? 'bg-emerald-100 text-emerald-800 cursor-default'
+                  : isAvailable
+                    ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'
+                    : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+              }">
+                <i data-lucide="${inCart ? 'check' : 'plus'}" class="w-3.5 h-3.5"></i>
+                <span>${inCart ? 'Đã chọn' : isAvailable ? 'Mượn sách' : 'Hết bản'}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // 7. CHI TIẾT SÁCH & ĐÁNH GIÁ
+    function openBookDetail(bookId) {
+      const book = BOOKS_DATA.find(b => b.id === bookId);
+      if (!book) return;
+
+      const related = BOOKS_DATA.filter(b => b.id !== book.id && b.category === book.category).slice(0, 2);
+
+      document.getElementById('book-detail-body').innerHTML = `
+        <div class="flex flex-col sm:flex-row gap-5">
+          <div class="w-full sm:w-40 h-48 rounded-xl bg-gradient-to-br ${book.gradient} p-4 text-white flex flex-col justify-between shrink-0 book-spine">
+            <span class="text-[10px] font-mono bg-black/30 px-2 py-0.5 rounded w-fit">${book.isbn}</span>
+            <p class="font-bold text-sm leading-snug">${book.title}</p>
+          </div>
+          <div class="space-y-2.5 text-xs sm:text-sm flex-1">
+            <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">${book.category}</span>
+            <h4 class="text-lg font-bold text-slate-900">${book.title}</h4>
+            <p class="text-slate-600">Tác giả: <b class="text-slate-800">${book.author}</b> • NXB: ${book.publisher} (${book.year})</p>
+            <p class="text-slate-600 leading-relaxed text-xs">${book.desc}</p>
+            <div class="grid grid-cols-2 gap-2 pt-2 text-xs">
+              <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">Vị trí lưu kho: <b>${book.shelf}</b></div>
+              <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">Giá bìa: <b>${book.price.toLocaleString('vi-VN')}đ</b></div>
+              <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">Số trang: <b>${book.pages} trang</b></div>
+              <div class="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800">Có sẵn: <b>${book.availableCopies}/${book.totalCopies} bản</b></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Đánh giá từ độc giả -->
+        <div class="border-t border-slate-100 pt-4 space-y-3">
+          <h5 class="font-bold text-xs uppercase tracking-wider text-slate-500">Đánh giá & Bình luận từ bạn đọc (${book.reviews.length})</h5>
+          ${book.reviews.length ? book.reviews.map(r => `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+              <div class="flex items-center justify-between font-semibold text-slate-800">
+                <span>${r.user}</span>
+                <span class="text-amber-500">${'★'.repeat(r.rating)}</span>
+              </div>
+              <p class="text-slate-600 mt-1">${r.comment}</p>
+            </div>
+          `).join('') : '<p class="text-xs text-slate-400">Chưa có bình luận nào cho đầu sách này.</p>'}
+        </div>
+
+        <!-- Sách liên quan cùng thể loại -->
+        <div class="border-t border-slate-100 pt-4 space-y-2">
+          <h5 class="font-bold text-xs uppercase tracking-wider text-slate-500">Gợi ý sách liên quan cùng thể loại</h5>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${related.map(rel => `
+              <div onclick="openBookDetail('${rel.id}')" class="p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 cursor-pointer flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-800 truncate pr-2">${rel.title}</span>
+                <span class="text-indigo-600 shrink-0">Xem →</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      document.getElementById('book-detail-modal').classList.remove('hidden');
+    }
+
+    function closeBookDetail() {
+      document.getElementById('book-detail-modal').classList.add('hidden');
+    }
+
+    // 8. GIỎ MƯỢN SÁCH & KIỂM TRA VALIDATION HẠN MỨC
+    function addToBorrowCart(bookId) {
+      const book = BOOKS_DATA.find(b => b.id === bookId);
+      if (!book || book.availableCopies <= 0) return;
+
+      // FluentValidation Rule Check: Sinh viên đang giữ 2 cuốn, tối đa 3 cuốn
+      const totalWillHold = activeLoans.length + borrowCart.length + 1;
+      if (totalWillHold > MAX_STUDENT_QUOTA) {
+        showToast(
+          'Vượt quá hạn mức mượn (FluentValidation)',
+          `Bạn đang giữ ${activeLoans.length} cuốn. Sinh viên chỉ được mượn tối đa ${MAX_STUDENT_QUOTA} cuốn cùng lúc!`,
+          'warning'
+        );
+        return;
+      }
+
+      borrowCart.push(book);
+      updateCartUI();
+      filterBooks();
+      showToast('Đã thêm vào giỏ mượn', `Sách "${book.title}" đã được thêm vào danh sách đăng ký mượn.`);
+    }
+
+    function removeFromCart(bookId) {
+      borrowCart = borrowCart.filter(b => b.id !== bookId);
+      updateCartUI();
+      filterBooks();
+    }
+
+    function updateCartUI() {
+      document.getElementById('cart-count-badge').textContent = borrowCart.length;
+      const container = document.getElementById('cart-items-container');
+      if (borrowCart.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Giỏ mượn sách đang trống. Hãy chọn sách từ danh mục nhé!</p>`;
+        return;
+      }
+      container.innerHTML = borrowCart.map(b => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs">
+          <div>
+            <p class="font-bold text-slate-800">${b.title}</p>
+            <p class="text-slate-500 mt-0.5">Mã: ${b.code} • Vị trí: ${b.shelf}</p>
+          </div>
+          <button onclick="removeFromCart('${b.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function toggleCartModal(show) {
+      const modal = document.getElementById('borrow-cart-modal');
+      if (show) {
+        const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+        document.getElementById('pickup-date-input').value = tomorrow;
+        updateCartUI();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function submitBorrowRequest() {
+      if (borrowCart.length === 0) {
+        showToast('Giỏ mượn trống', 'Vui lòng chọn ít nhất 1 cuốn sách trước khi gửi yêu cầu.', 'warning');
+        return;
+      }
+
+      const pickupDate = document.getElementById('pickup-date-input').value;
+      const newReq = {
+        id: 'REQ-2026-' + Math.floor(105 + Math.random() * 890),
+        createdAtText: 'Vừa xong (Còn 2h 59p để hủy miễn phí)',
+        pickupDate: pickupDate || '2026-12-06',
+        status: 'Đã tự động duyệt / Chờ nhận tại quầy',
+        canCancel: true,
+        items: borrowCart.map(b => b.title)
+      };
+
+      // Trừ tồn kho khả dụng
+      borrowCart.forEach(item => {
+        const target = BOOKS_DATA.find(b => b.id === item.id);
+        if (target && target.availableCopies > 0) target.availableCopies--;
+      });
+
+      pendingRequests.unshift(newReq);
+      borrowCart = [];
+      updateCartUI();
+      toggleCartModal(false);
+      filterBooks();
+      renderMyBooks();
+      switchStudentSubTab('mybooks');
+
+      showToast(
+        'Đơn mượn đã được tự động duyệt!',
+        `Mã phiếu ${newReq.id}. Thông báo đã gửi qua Web, Email & Zalo.`
+      );
+    }
+
+    // 9. RENDER SÁCH CỦA TÔI, GIA HẠN (+10 NGÀY) & HỦY ĐƠN TRONG 3H
+    function renderMyBooks() {
+      document.getElementById('badge-active-loans').textContent = activeLoans.length;
+      document.getElementById('user-quota-display').textContent = `${activeLoans.length}/${MAX_STUDENT_QUOTA}`;
+
+      // Render Phiếu chờ nhận
+      const pendingContainer = document.getElementById('pending-requests-list');
+      if (pendingRequests.length === 0) {
+        pendingContainer.innerHTML = `<p class="text-xs text-slate-400">Không có phiếu mượn nào đang chờ nhận.</p>`;
+      } else {
+        pendingContainer.innerHTML = pendingRequests.map(req => `
+          <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-bold text-indigo-700">${req.id}</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">${req.status}</span>
+              </div>
+              <p class="font-semibold text-slate-800">Sách đăng ký: ${req.items.join(', ')}</p>
+              <p class="text-slate-500">Hẹn lấy: <b>${req.pickupDate}</b> • ${req.createdAtText}</p>
+            </div>
+            <button onclick="cancelBorrowRequest('${req.id}')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-semibold transition">
+              Hủy yêu cầu (Trong 3h)
+            </button>
+          </div>
+        `).join('');
+      }
+
+      // Render Sách đang mượn
+      const loansContainer = document.getElementById('active-loans-list');
+      loansContainer.innerHTML = activeLoans.map(loan => {
+        const isDueSoon = loan.daysRemaining <= 3;
+        return `
+          <div class="p-4 rounded-xl border ${isDueSoon ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200 bg-white'} space-y-3 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="font-mono text-[11px] text-slate-500">Mã cá biệt: ${loan.barcode}</span>
+                <h5 class="font-bold text-slate-900 text-sm mt-0.5">${loan.bookTitle}</h5>
+              </div>
+              <span class="px-2.5 py-1 rounded-full font-semibold shrink-0 ${isDueSoon ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                Còn ${loan.daysRemaining} ngày
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-slate-600 bg-white p-2.5 rounded-lg border border-slate-100">
+              <span>Ngày mượn: <b>${loan.borrowDate}</b></span>
+              <span>Hạn trả: <b class="${isDueSoon ? 'text-rose-600' : 'text-slate-800'}">${loan.dueDate}</b></span>
+              <span>Số lần gia hạn: <b>${loan.renewalCount}/${loan.maxRenewals}</b></span>
+              <span>Đặt chờ: <b>${loan.hasReservationQueue ? '<span class="text-rose-600">Có người chờ</span>' : '<span class="text-emerald-600">Không</span>'}</b></span>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] text-slate-500">Gia hạn tối đa +10 ngày/lần</span>
+              <button onclick="requestRenewal('${loan.id}')" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Gia hạn (+10 ngày)
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function cancelBorrowRequest(reqId) {
+      pendingRequests = pendingRequests.filter(r => r.id !== reqId);
+      renderMyBooks();
+      showToast('Đã hủy phiếu mượn', `Phiếu ${reqId} đã được hủy thành công trong thời hạn 3 giờ và hoàn trả tồn kho.`);
+    }
+
+    function requestRenewal(loanId) {
+      const loan = activeLoans.find(l => l.id === loanId);
+      if (!loan) return;
+
+      // Kiểm tra quy tắc nghiệp vụ BA Mục 4
+      if (loan.hasReservationQueue) {
+        showToast(
+          'Không thể gia hạn (Quy tắc BA)',
+          'Cuốn sách này hiện đang có độc giả khác đặt chờ mượn. Vui lòng trả sách đúng hạn!',
+          'error'
+        );
+        return;
+      }
+
+      if (loan.renewalCount >= loan.maxRenewals) {
+        showToast('Hết lượt gia hạn', 'Bạn đã sử dụng tối đa 3 lần gia hạn cho cuốn sách này.', 'warning');
+        return;
+      }
+
+      loan.renewalCount += 1;
+      loan.daysRemaining += 10;
+      loan.dueDate = '17/12/2026';
+      renderMyBooks();
+      showToast('Gia hạn thành công (+10 ngày)', `Hạn trả mới của sách "${loan.bookTitle}" là ${loan.dueDate}.`);
+    }
+
+    // 10. QUẦY THỦ THƯ: TÍNH PHẠT TỰ ĐỘNG & TRẢ SÁCH
+    function calculateReturnFine() {
+      const idx = parseInt(document.getElementById('admin-return-select').value, 10);
+      const condition = document.getElementById('admin-condition-select').value;
+      const ticket = RETURN_TICKETS_MOCK[idx];
+
+      const overdueFine = ticket.overdueDays * 1000;
+      let damageRate = 0;
+      if (condition === 'MINOR') damageRate = 0.5;
+      if (condition === 'LOST') damageRate = 1.0;
+
+      const damageFine = ticket.bookPrice * damageRate;
+      const totalFine = overdueFine + damageFine;
+
+      document.getElementById('fine-calculation-box').innerHTML = `
+        <div class="flex justify-between text-slate-600">
+          <span>Giá bìa đầu sách tham chiếu:</span>
+          <span class="font-mono font-semibold text-slate-800">${ticket.bookPrice.toLocaleString('vi-VN')}đ</span>
+        </div>
+        <div class="flex justify-between text-slate-600">
+          <span>Phạt trễ hạn (${ticket.overdueDays} ngày × 1.000đ):</span>
+          <span class="font-mono font-semibold ${overdueFine > 0 ? 'text-rose-600' : 'text-slate-800'}">${overdueFine.toLocaleString('vi-VN')}đ</span>
+        </div>
+        <div class="flex justify-between text-slate-600">
+          <span>Bồi thường hư hỏng/mất (${damageRate * 100}% giá bìa):</span>
+          <span class="font-mono font-semibold ${damageFine > 0 ? 'text-rose-600' : 'text-slate-800'}">${damageFine.toLocaleString('vi-VN')}đ</span>
+        </div>
+        <div class="pt-2 border-t border-slate-200 flex justify-between items-center text-sm font-bold text-slate-900">
+          <span>TỔNG TIỀN PHẠT / BỒI THƯỜNG:</span>
+          <span class="font-mono text-base ${totalFine > 0 ? 'text-rose-600' : 'text-emerald-600'}">${totalFine.toLocaleString('vi-VN')}đ</span>
+        </div>
+      `;
+      return totalFine;
+    }
+
+    function processAdminReturn() {
+      const fine = calculateReturnFine();
+      const condition = document.getElementById('admin-condition-select').value;
+      totalFinesCollected += fine;
+      document.getElementById('kpi-fines').textContent = totalFinesCollected.toLocaleString('vi-VN') + 'đ';
+
+      const stockStatusMsg = condition === 'LOST'
+        ? 'Đã đánh dấu bản sao Mất/Thanh lý khỏi kho khả dụng.'
+        : 'Đã tự động cộng +1 bản sao khả dụng trở lại kho.';
+
+      showToast(
+        'Đã hoàn tất trả sách!',
+        `Thu phí phạt: ${fine.toLocaleString('vi-VN')}đ. ${stockStatusMsg}`
+      );
+    }
+
+    function exportMockReport(format) {
+      showToast(`Đang xuất dữ liệu (${format})`, `Hệ thống Backend .NET 10 đang kết xuất tệp báo cáo thư viện...`);
+    }
+
+    function submitSupportTicket(e) {
+      e.preventDefault();
+      const isAnon = document.getElementById('support-anonymous').checked;
+      document.getElementById('support-content').value = '';
+      showToast(
+        'Đã gửi yêu cầu hỗ trợ',
+        isAnon ? 'Góp ý ẩn danh của bạn đã được chuyển tới Ban Quản Trị Thư Viện.' : 'Mã ticket #TK-2026 đã tạo. Thủ thư sẽ phản hồi qua Email/Web.'
+      );
+    }
+
+    // Mobile Sidebar Toggle
+    document.getElementById('mobile-nav-btn').addEventListener('click', () => {
+      document.getElementById('sidebar-nav').classList.toggle('hidden');
+    });
+
+    // Khởi tạo giao diện ban đầu
+    window.addEventListener('DOMContentLoaded', () => {
+      renderBooksGrid(BOOKS_DATA);
+      renderMyBooks();
+      calculateReturnFine();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
