@@ -1,5 +1,7 @@
 # UniLib – Hệ thống quản lý thư viện (Nhóm 8 – DHCNTT24B)
 
+[![CI](https://github.com/hongocainhan-ui/DHCNTT24B_Nhom08/actions/workflows/ci.yml/badge.svg)](https://github.com/hongocainhan-ui/DHCNTT24B_Nhom08/actions/workflows/ci.yml)
+
 Repo chung của nhóm, gồm:
 
 | Thư mục     | Nội dung                                                         |
