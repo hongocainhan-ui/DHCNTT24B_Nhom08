@@ -8,7 +8,7 @@ Repo chung của nhóm, gồm:
 |-------------|------------------------------------------------------------------|
 | `backend/`  | Web API ASP.NET Core (.NET 10), PostgreSQL, EF Core, Hangfire    |
 | `frontend/` | Giao diện React + Vite (chưa có, sẽ bổ sung)                     |
-| `docs/`     | Tài liệu: phân công, spec thống nhất, báo cáo                    |
+| `Huong Doi Tuong/` | Tài liệu: phân công, spec thống nhất, báo cáo              |
 
 ## Cấu trúc backend
 
@@ -151,4 +151,4 @@ Quy tắc chung:
 - Chia việc theo khu vực để hai người không sửa cùng một file.
 - Commit nhỏ, push thường xuyên. Pull `main` mỗi khi bắt đầu việc mới.
 - Không commit `bin/`, `obj/`, `.vs/`, `node_modules/`, file `.env` hay mật khẩu (đã có `.gitignore`).
-- Tài liệu Word viết chung trên Google Docs, chỉ đưa bản cuối vào `docs/`.
+- Tài liệu Word viết chung trên Google Docs, chỉ đưa bản cuối vào `Huong Doi Tuong/`.
