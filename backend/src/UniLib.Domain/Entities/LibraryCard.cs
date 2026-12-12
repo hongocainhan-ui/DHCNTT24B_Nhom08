@@ -22,4 +22,11 @@ public class LibraryCard : BaseEntity
     public string? LockReason { get; set; }
 
     public ICollection<CardEvent> Events { get; set; } = new List<CardEvent>();
+
+    /// <summary>
+    /// Thẻ dùng được để mượn: đang Active và chưa quá hạn (BR-41, BR-43).
+    /// Bản tạm cho phần mượn sách; khi có State pattern (ICardState) thì đổi thành
+    /// <c>State.CanBorrow() &amp;&amp; today &lt;= ExpiresAt</c>.
+    /// </summary>
+    public bool IsUsable(DateOnly today) => Status == CardStatus.Active && today <= ExpiresAt;
 }
