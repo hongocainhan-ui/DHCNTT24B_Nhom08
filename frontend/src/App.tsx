@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom"
 import { AdminLayout } from "@/layouts/AdminLayout"
 import { MainLayout } from "@/layouts/MainLayout"
 import { PublicRoute, ReaderRoute, StaffRoute } from "@/routes/guards"
+import HomePage from "@/features/catalog/HomePage"
 
 /** Trang giữ chỗ cho phần của các thành viên còn lại; thay dần theo tiến độ nhóm. */
 function Placeholder({ title }: { title: string }) {
@@ -22,7 +23,7 @@ export default function App() {
         {/* Công khai: trang chủ, tìm kiếm, đăng nhập */}
         <Route element={<PublicRoute />}>
           <Route element={<MainLayout />}>
-            <Route path="/" element={<Placeholder title="Trang chủ UniLib" />} />
+            <Route path="/" element={<HomePage />} />
             <Route path="/books" element={<Placeholder title="Tìm kiếm sách" />} />
             <Route path="/login" element={<Placeholder title="Đăng nhập" />} />
           </Route>
