@@ -26,6 +26,12 @@ export interface BookListItemDto {
   BorrowedQty: number
 }
 
+export interface CategoryDto {
+  Id: string
+  Name: string
+  Description?: string | null
+}
+
 export interface BookListParams {
   q?: string
   categoryId?: string
@@ -47,5 +53,10 @@ export const bookApi = {
     return apiClient
       .get<PagedResult<BookListItemDto>>("/books", { params: clean(params) })
       .then((r) => r.data)
+  },
+
+  /** GET /categories — thể loại đổ vào ô lọc trang tìm kiếm và form quản trị. */
+  categories() {
+    return apiClient.get<CategoryDto[]>("/categories").then((r) => r.data)
   },
 }
