@@ -4,6 +4,7 @@ import { MainLayout } from "@/layouts/MainLayout"
 import { PublicRoute, ReaderRoute, StaffRoute } from "@/routes/guards"
 import HomePage from "@/features/catalog/HomePage"
 import SearchPage from "@/features/catalog/SearchPage"
+import BookDetailPage from "@/features/catalog/BookDetailPage"
 
 /** Trang giữ chỗ cho phần của các thành viên còn lại; thay dần theo tiến độ nhóm. */
 function Placeholder({ title }: { title: string }) {
@@ -21,11 +22,12 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Công khai: trang chủ, tìm kiếm, đăng nhập */}
+        {/* Công khai: trang chủ, tìm kiếm, chi tiết sách, đăng nhập */}
         <Route element={<PublicRoute />}>
           <Route element={<MainLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/books" element={<SearchPage />} />
+            <Route path="/books/:id" element={<BookDetailPage />} />
             <Route path="/login" element={<Placeholder title="Đăng nhập" />} />
           </Route>
         </Route>

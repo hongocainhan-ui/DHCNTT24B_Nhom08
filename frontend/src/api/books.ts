@@ -32,6 +32,30 @@ export interface CategoryDto {
   Description?: string | null
 }
 
+export interface CopyDto {
+  Id: string
+  Barcode: string
+  Status: string
+  Condition: string
+  ShelfCode?: string | null
+}
+
+export interface BookDetailDto {
+  Id: string
+  Code: string
+  Title: string
+  Isbn?: string | null
+  CategoryName: string
+  PublisherName?: string | null
+  AuthorNames: string[]
+  PublishYear?: number | null
+  PageCount?: number | null
+  CoverPrice: number
+  CoverUrl?: string | null
+  Description?: string | null
+  Copies: CopyDto[]
+}
+
 export interface BookListParams {
   q?: string
   categoryId?: string
@@ -58,5 +82,10 @@ export const bookApi = {
   /** GET /categories — thể loại đổ vào ô lọc trang tìm kiếm và form quản trị. */
   categories() {
     return apiClient.get<CategoryDto[]>("/categories").then((r) => r.data)
+  },
+
+  /** GET /books/{id} — chi tiết đầu sách kèm danh sách bản sao; 404 nếu không có. */
+  getById(id: string) {
+    return apiClient.get<BookDetailDto>(`/books/${id}`).then((r) => r.data)
   },
 }
