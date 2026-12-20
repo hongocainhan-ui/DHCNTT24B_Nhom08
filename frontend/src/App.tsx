@@ -5,6 +5,8 @@ import { PublicRoute, ReaderRoute, StaffRoute } from "@/routes/guards"
 import HomePage from "@/features/catalog/HomePage"
 import SearchPage from "@/features/catalog/SearchPage"
 import BookDetailPage from "@/features/catalog/BookDetailPage"
+import BooksAdminPage from "@/features/admin-books/BooksAdminPage"
+import CategoriesAdminPage from "@/features/admin-books/CategoriesAdminPage"
 
 /** Trang giữ chỗ cho phần của các thành viên còn lại; thay dần theo tiến độ nhóm. */
 function Placeholder({ title }: { title: string }) {
@@ -48,9 +50,9 @@ export default function App() {
             <Route path="/desk/return" element={<Placeholder title="Quầy trả" />} />
             <Route path="/desk/fines" element={<Placeholder title="Thu phạt" />} />
             <Route path="/admin/readers" element={<Placeholder title="Bạn đọc & Thẻ" />} />
-            <Route path="/admin/books" element={<Placeholder title="Quản lý đầu sách" />} />
+            <Route path="/admin/books" element={<BooksAdminPage />} />
             <Route path="/admin/copies" element={<Placeholder title="Quản lý bản sao & Nhãn" />} />
-            <Route path="/admin/categories" element={<Placeholder title="Quản lý danh mục" />} />
+            <Route path="/admin/categories" element={<CategoriesAdminPage />} />
             <Route path="/admin/stock" element={<Placeholder title="Phiếu nhập / Thanh lý" />} />
             <Route path="/admin/dashboard" element={<Placeholder title="Thống kê" />} />
             <Route path="/admin/staff" element={<Placeholder title="Tài khoản thủ thư" />} />
