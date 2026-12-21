@@ -11,6 +11,11 @@ const string FrontendCorsPolicy = "Frontend";
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Khóa bí mật QR (BR-42) lấy từ user-secrets, không commit lên GitHub. Chạy trên máy mà chưa đặt khóa
+// thì dùng tạm một khóa cố định chỉ cho Development, để cả nhóm clone về là chạy được ngay.
+if (builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(builder.Configuration["Qr:SecretKey"]))
+    builder.Configuration["Qr:SecretKey"] = "dev-only-unilib-qr-secret-key-KHONG-DUNG-THAT-0001";
+
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("Thiếu ConnectionStrings:Default trong cấu hình.");
 
@@ -35,7 +40,25 @@ builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = ctx =>
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 // Tài liệu API: /openapi/v1.json, giao diện Swagger tại /swagger.
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(o =>
+{
+    // Development: thêm ô "X-Dev-User" vào mọi API trên Swagger để thử với vai trò bạn đọc / thủ thư
+    // khi chưa có đăng nhập JWT (xem CurrentUser).
+    if (builder.Environment.IsDevelopment())
+        o.AddOperationTransformer((operation, _, _) =>
+        {
+            operation.Parameters ??= [];
+            operation.Parameters.Add(new Microsoft.OpenApi.OpenApiParameter
+            {
+                Name = CurrentUser.DevHeader,
+                In = Microsoft.OpenApi.ParameterLocation.Header,
+                Required = false,
+                Description = "Chỉ khi chạy trên máy: đăng nhập giả bằng mã bạn đọc / nhân viên, vd. SV001, TT001",
+                Schema = new Microsoft.OpenApi.OpenApiSchema { Type = Microsoft.OpenApi.JsonSchemaType.String },
+            });
+            return Task.CompletedTask;
+        });
+});
 
 // CORS cho front end React (Vite chạy ở http://localhost:5173).
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];

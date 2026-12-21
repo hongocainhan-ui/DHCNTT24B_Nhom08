@@ -1,5 +1,6 @@
 using UniLib.Domain.Common;
 using UniLib.Domain.Enums;
+using UniLib.Domain.ValueObjects;
 
 namespace UniLib.Domain.Entities;
 
@@ -26,6 +27,38 @@ public class Reader : User
     public ICollection<LibraryCard> Cards { get; set; } = new List<LibraryCard>();
     public ICollection<LoanRequest> LoanRequests { get; set; } = new List<LoanRequest>();
     public ICollection<Fine> Fines { get; set; } = new List<Fine>();
+
+    /// <summary>
+    /// Kiểm tra bạn đọc có được mượn thêm <paramref name="newCount"/> cuốn không (đề bài R4).
+    /// Thứ tự: thẻ hợp lệ (BR-43) → không có sách quá hạn (BR-22) → không nợ phạt (BR-22)
+    /// → đang giữ + số cuốn mới ≤ hạn mức (BR-21).
+    /// Số liệu (đang giữ, có quá hạn, có nợ phạt) do handler truy vấn CSDL rồi truyền vào,
+    /// để hàm này không phụ thuộc EF Core và unit test được.
+    /// </summary>
+    /// <param name="card">Thẻ vừa quét ở quầy.</param>
+    /// <param name="holding">Số cuốn đang giữ = đang mượn + đang giữ chỗ chờ nhận.</param>
+    /// <param name="newCount">Số cuốn muốn mượn thêm lần này.</param>
+    /// <param name="maxBooks">Hạn mức, lấy từ system_configs (MaxBooksPerReader = 5).</param>
+    public BorrowCheck CanBorrow(LibraryCard? card, int holding, int newCount, bool hasOverdue,
+        bool hasUnpaidFine, DateOnly today, int maxBooks = 5)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(holding);
+        ArgumentOutOfRangeException.ThrowIfLessThan(newCount, 1);
+
+        if (card is null || card.ReaderId != Id || !card.IsUsable(today))
+            return BorrowCheck.Fail("BR-43", "Thẻ không hợp lệ, đã hết hạn hoặc đang bị khóa.");
+        if (AccountStatus != AccountStatus.Active)
+            return BorrowCheck.Fail("BR-43", "Tài khoản bạn đọc đang bị khóa.");
+        if (hasOverdue)
+            return BorrowCheck.Fail("BR-22", "Bạn đọc đang có sách quá hạn chưa trả.");
+        if (hasUnpaidFine)
+            return BorrowCheck.Fail("BR-22", "Bạn đọc còn tiền phạt chưa nộp.");
+        if (holding + newCount > maxBooks)
+            return BorrowCheck.Fail("BR-21",
+                $"Chỉ được giữ tối đa {maxBooks} cuốn (đang giữ {holding}, thêm {newCount}).");
+
+        return BorrowCheck.Ok();
+    }
 }
 
 /// <summary>Nhân viên thư viện.</summary>
