@@ -59,16 +59,17 @@ export default function SearchPage() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <h1 className="text-lg font-semibold text-slate-900">Tìm kiếm sách</h1>
+      <section className="rounded-2xl border-b-6 border-[#db261e] bg-linear-to-br from-[#0079be] to-[#005a9c] p-5 text-white shadow-lg shadow-sky-950/20 sm:p-7">
+        <h1 className="text-2xl font-bold tracking-tight">Tìm kiếm sách</h1>
         <form onSubmit={handleSubmit} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Input
+            className="h-10 border-white bg-white text-slate-900 placeholder:text-slate-500"
             placeholder="Tìm theo tên, mã hoặc ISBN…"
             value={draft.q}
             onChange={(e) => setDraft({ ...draft, q: e.target.value })}
           />
           <select
-            className="h-9 rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700"
+            className="h-10 rounded-lg border border-white bg-white px-3 text-sm text-slate-800"
             value={draft.categoryId}
             onChange={(e) => setDraft({ ...draft, categoryId: e.target.value })}
           >
@@ -80,14 +81,14 @@ export default function SearchPage() {
             ))}
           </select>
           <select
-            className="h-9 rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700"
+            className="h-10 rounded-lg border border-white bg-white px-3 text-sm text-slate-800"
             value={draft.sort}
             onChange={(e) => setDraft({ ...draft, sort: e.target.value })}
           >
             <option value="title">Sắp xếp: Tên A → Z</option>
             <option value="newest">Mới thêm trước</option>
           </select>
-          <label className="flex items-center gap-2 text-sm text-slate-600">
+          <label className="flex items-center gap-2 text-sm text-white">
             <input
               type="checkbox"
               className="size-4"
@@ -97,8 +98,13 @@ export default function SearchPage() {
             Chỉ còn sách sẵn sàng
           </label>
           <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
-            <Button type="submit">Tìm kiếm</Button>
-            <Button type="button" variant="outline" onClick={handleReset}>
+            <Button type="submit" className="h-10 bg-white px-5 text-[#005a9c] hover:bg-sky-50">Tìm kiếm</Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-10 border-white/60 bg-transparent px-4 text-white hover:bg-white/15 hover:text-white"
+              onClick={handleReset}
+            >
               Đặt lại
             </Button>
           </div>
@@ -106,11 +112,11 @@ export default function SearchPage() {
       </section>
 
       {isLoading && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {Array.from({ length: PAGE_SIZE }, (_, i) => (
             <div
               key={i}
-              className="h-32 animate-pulse rounded-xl border border-slate-200 bg-slate-100"
+              className="aspect-3/4 animate-pulse rounded-xl border border-slate-200 bg-slate-100"
             />
           ))}
         </div>
@@ -133,10 +139,10 @@ export default function SearchPage() {
 
       {!isLoading && !isError && items.length > 0 && (
         <>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm font-medium text-slate-800">
             Tìm thấy {data?.TotalItems ?? items.length} đầu sách.
           </p>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {items.map((book) => (
               <BookCard key={book.Id} book={book} />
             ))}

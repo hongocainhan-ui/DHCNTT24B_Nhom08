@@ -13,6 +13,8 @@ const baseURL =
 export const TOKEN_KEY = "unilib.token"
 export const REFRESH_TOKEN_KEY = "unilib.refreshToken"
 export const ROLE_KEY = "unilib.role"
+/** Chỉ dùng khi `npm run dev`: mã người dùng giả lập, gửi qua header X-Dev-User (xem CurrentUser.cs). */
+export const DEV_USER_KEY = "unilib.devUser"
 
 export class ApiError extends Error {
   status: number
@@ -35,6 +37,10 @@ export const apiClient = axios.create({
 apiClient.interceptors.request.use((config) => {
   const token = localStorage.getItem(TOKEN_KEY)
   if (token) config.headers.Authorization = `Bearer ${token}`
+  if (import.meta.env.DEV) {
+    const devUser = localStorage.getItem(DEV_USER_KEY)
+    if (devUser) config.headers["X-Dev-User"] = devUser
+  }
   return config
 })
 
@@ -48,6 +54,7 @@ function clearSessionAndRedirect() {
   localStorage.removeItem(TOKEN_KEY)
   localStorage.removeItem(REFRESH_TOKEN_KEY)
   localStorage.removeItem(ROLE_KEY)
+  localStorage.removeItem(DEV_USER_KEY)
   if (!window.location.pathname.startsWith("/login")) {
     window.location.assign("/login")
   }

@@ -5,6 +5,13 @@ import { PublicRoute, ReaderRoute, StaffRoute } from "@/routes/guards"
 import HomePage from "@/features/catalog/HomePage"
 import SearchPage from "@/features/catalog/SearchPage"
 import BookDetailPage from "@/features/catalog/BookDetailPage"
+import { DevLogin } from "@/features/auth/DevLogin"
+import CheckoutPage from "@/features/desk-checkout/CheckoutPage"
+import ReturnPage from "@/features/desk-return/ReturnPage"
+import FinesDeskPage from "@/features/fines/FinesDeskPage"
+import MyFinesPage from "@/features/fines/MyFinesPage"
+import CartPage from "@/features/my-loans/CartPage"
+import MyLoansPage from "@/features/my-loans/MyLoansPage"
 
 /** Trang giữ chỗ cho phần của các thành viên còn lại; thay dần theo tiến độ nhóm. */
 function Placeholder({ title }: { title: string }) {
@@ -28,7 +35,10 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/books" element={<SearchPage />} />
             <Route path="/books/:id" element={<BookDetailPage />} />
-            <Route path="/login" element={<Placeholder title="Đăng nhập" />} />
+            <Route
+              path="/login"
+              element={import.meta.env.DEV ? <DevLogin /> : <Placeholder title="Đăng nhập" />}
+            />
           </Route>
         </Route>
 
@@ -36,17 +46,18 @@ export default function App() {
         <Route element={<ReaderRoute />}>
           <Route element={<MainLayout />}>
             <Route path="/my/card" element={<Placeholder title="Thẻ của tôi" />} />
-            <Route path="/my/loans" element={<Placeholder title="Sách đang mượn" />} />
-            <Route path="/my/fines" element={<Placeholder title="Tiền phạt" />} />
+            <Route path="/my/loans" element={<MyLoansPage />} />
+            <Route path="/my/cart" element={<CartPage />} />
+            <Route path="/my/fines" element={<MyFinesPage />} />
           </Route>
         </Route>
 
         {/* Thủ thư / quản trị: quầy lưu thông, quản lý thư viện, cấu hình */}
         <Route element={<StaffRoute />}>
           <Route element={<AdminLayout />}>
-            <Route path="/desk/checkout" element={<Placeholder title="Quầy mượn" />} />
-            <Route path="/desk/return" element={<Placeholder title="Quầy trả" />} />
-            <Route path="/desk/fines" element={<Placeholder title="Thu phạt" />} />
+            <Route path="/desk/checkout" element={<CheckoutPage />} />
+            <Route path="/desk/return" element={<ReturnPage />} />
+            <Route path="/desk/fines" element={<FinesDeskPage />} />
             <Route path="/admin/readers" element={<Placeholder title="Bạn đọc & Thẻ" />} />
             <Route path="/admin/books" element={<Placeholder title="Quản lý đầu sách" />} />
             <Route path="/admin/copies" element={<Placeholder title="Quản lý bản sao & Nhãn" />} />

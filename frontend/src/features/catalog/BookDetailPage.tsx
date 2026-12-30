@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { StatusBadge } from "@/components/shared/StatusBadge"
 import { Button } from "@/components/ui/button"
 import { bookApi } from "@/api/books"
+import { AddToCartButton } from "@/features/my-loans/AddToCartButton"
 
 /** Nhãn tiếng Việt cho tình trạng vật lý bản sao (CopyCondition). */
 const CONDITION_LABELS: Record<string, string> = {
@@ -53,7 +54,7 @@ export default function BookDetailPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/books" className="text-sm font-medium text-primary hover:underline">
+      <Link to="/books" className="text-sm font-medium text-[#00457a] hover:underline">
         ← Về trang tìm kiếm
       </Link>
 
@@ -98,6 +99,13 @@ export default function BookDetailPage() {
         {data.Description && (
           <p className="mt-4 text-sm leading-relaxed text-slate-600">{data.Description}</p>
         )}
+
+        <div className="mt-5">
+          <AddToCartButton
+            book={{ id: data.Id, code: data.Code, title: data.Title }}
+            available={available}
+          />
+        </div>
       </section>
 
       {/* Danh sách bản sao vật lý */}
