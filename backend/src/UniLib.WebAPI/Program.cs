@@ -1,10 +1,16 @@
+using System.Text;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Hangfire;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.IdentityModel.Tokens;
 using UniLib.Application;
 using UniLib.Application.Common.Interfaces;
 using UniLib.Infrastructure;
 using UniLib.Infrastructure.Jobs;
 using UniLib.Infrastructure.Persistence;
+using UniLib.Infrastructure.Security;
 using UniLib.WebAPI.Infrastructure;
 
 const string FrontendCorsPolicy = "Frontend";
@@ -16,7 +22,58 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 
 // ----- Các tầng -----
 builder.Services.AddApplication();
-builder.Services.AddInfrastructure(connectionString);
+builder.Services.AddInfrastructure(builder.Configuration, connectionString);
+
+// ----- Xác thực JWT & phân quyền (Kim Ngân — R6) -----
+var jwtSection = builder.Configuration.GetSection(JwtOptions.SectionName);
+var jwtIssuer = jwtSection["Issuer"] ?? "UniLib";
+var jwtAudience = jwtSection["Audience"] ?? "UniLib.Client";
+var jwtSecretKey = jwtSection["SecretKey"]
+    ?? throw new InvalidOperationException(
+        "Thiếu Jwt:SecretKey. Đặt bằng: dotnet user-secrets set \"Jwt:SecretKey\" \"<chuoi-ngau-nhien-toi-thieu-32-ky-tu>\" --project src/UniLib.WebAPI");
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtIssuer,
+            ValidateAudience = true,
+            ValidAudience = jwtAudience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecretKey)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+            NameClaimType = System.Security.Claims.ClaimTypes.Name,
+            RoleClaimType = System.Security.Claims.ClaimTypes.Role,
+        };
+    });
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("Reader", p => p.RequireRole("Reader"))
+    .AddPolicy("Staff", p => p.RequireRole("Librarian", "Admin"))
+    .AddPolicy("Admin", p => p.RequireRole("Admin"));
+
+// ----- Rate limiting cho đăng nhập và quét xác thực thẻ QR (spec mục 10) -----
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddFixedWindowLimiter("auth-login", opt =>
+    {
+        opt.PermitLimit = 10;
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.QueueLimit = 0;
+    });
+    options.AddFixedWindowLimiter("cards-verify", opt =>
+    {
+        opt.PermitLimit = 60;
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.QueueLimit = 0;
+    });
+});
 
 // ----- Web API -----
 builder.Services.AddControllers()
@@ -70,6 +127,8 @@ else
 }
 
 app.UseCors(FrontendCorsPolicy);
+app.UseRateLimiter();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 

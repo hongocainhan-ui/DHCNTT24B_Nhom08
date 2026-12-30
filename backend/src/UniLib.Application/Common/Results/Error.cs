@@ -4,6 +4,7 @@ namespace UniLib.Application.Common.Results;
 public enum ErrorType
 {
     Validation = 400,
+    Unauthorized = 401,
     Forbidden = 403,
     NotFound = 404,
     Conflict = 409,
@@ -18,6 +19,7 @@ public enum ErrorType
 public sealed record Error(string Code, string Message, ErrorType Type, string? Title = null)
 {
     public static Error Validation(string message) => new("VALIDATION", message, ErrorType.Validation);
+    public static Error Unauthorized(string message) => new("UNAUTHORIZED", message, ErrorType.Unauthorized);
     public static Error NotFound(string message) => new("NOT_FOUND", message, ErrorType.NotFound);
     public static Error Conflict(string message) => new("CONFLICT", message, ErrorType.Conflict);
     public static Error Forbidden(string message) => new("FORBIDDEN", message, ErrorType.Forbidden);

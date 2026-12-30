@@ -75,20 +75,8 @@ public static class DbSeeder
         var cardSeqByYear = new Dictionary<int, int>(); // số thẻ đánh lại từ 1 mỗi năm
         LibraryCard IssueCard(Reader reader, DateOnly issuedAt)
         {
-            var card = new LibraryCard
-            {
-                Reader = reader,
-                CardNo = $"LC-{issuedAt.Year}-{NextSeq(cardSeqByYear, issuedAt.Year):D6}",
-                IssuedAt = issuedAt,
-                ExpiresAt = issuedAt.AddMonths(12),
-                Status = CardStatus.Active,
-                QrVersion = 1,
-            };
-            card.Events.Add(new CardEvent
-            {
-                Action = CardAction.Issue, NewExpiresAt = card.ExpiresAt, ByUserId = librarian1.Id,
-                Note = "Cấp thẻ lần đầu",
-            });
+            var cardNo = $"LC-{issuedAt.Year}-{NextSeq(cardSeqByYear, issuedAt.Year):D6}";
+            var card = LibraryCard.Issue(reader, cardNo, issuedAt, 12, librarian1.Id, "Cấp thẻ lần đầu");
             db.Add(card);
             return card;
         }
@@ -99,19 +87,10 @@ public static class DbSeeder
         var phuongCard = IssueCard(phuong, today.AddMonths(-2));
 
         var dungCard = IssueCard(dung, today.AddMonths(-13)); // đã quá hạn 1 tháng
-        dungCard.Status = CardStatus.Expired;
-        dungCard.Events.Add(new CardEvent
-        {
-            Action = CardAction.Expire, OldExpiresAt = dungCard.ExpiresAt, Note = "CardExpiryJob: thẻ quá hạn",
-        });
+        dungCard.ExpireIfPastDue(today, "CardExpiryJob: thẻ quá hạn");
 
         var emCard = IssueCard(em, today.AddMonths(-6));
-        emCard.Status = CardStatus.Locked;
-        emCard.LockReason = "Bạn đọc báo mất thẻ, chờ cấp lại";
-        emCard.Events.Add(new CardEvent
-        {
-            Action = CardAction.Lock, ByUserId = librarian1.Id, Note = emCard.LockReason,
-        });
+        emCard.Lock("Bạn đọc báo mất thẻ, chờ cấp lại", librarian1.Id);
         // Gia (SV006) chưa có thẻ.
 
         // ---------- Danh mục ----------
