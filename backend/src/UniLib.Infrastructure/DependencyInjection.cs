@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using UniLib.Application.Common.Interfaces;
 using UniLib.Infrastructure.Persistence;
+using UniLib.Infrastructure.Security;
 using UniLib.Infrastructure.Services;
 
 namespace UniLib.Infrastructure;
@@ -25,6 +26,11 @@ public static class DependencyInjection
         services.AddSingleton<IDateTimeProvider>(sp => sp.GetRequiredService<SystemDateTimeProvider>());
         services.AddSingleton<IClockSimulator>(sp => sp.GetRequiredService<SystemDateTimeProvider>());
         services.AddScoped<ISystemConfigProvider, SystemConfigProvider>();
+        services.AddScoped<IRowLockService, RowLockService>();
+
+        // ----- Bảo mật: token QR có chữ ký HMAC (BR-42). Khóa đọc từ mục "Qr" của cấu hình. -----
+        services.AddOptions<QrOptions>().BindConfiguration(QrOptions.SectionName);
+        services.AddSingleton<IQrTokenService, HmacQrTokenService>();
 
         // ----- Hangfire: tác vụ chạy ngầm, lưu trong schema "hangfire" của cùng CSDL -----
         services.AddHangfire(config => config
