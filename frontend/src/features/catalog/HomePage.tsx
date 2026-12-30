@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 import { bookApi } from "@/api/books"
+import { HeroScene } from "@/features/catalog/mascot/HeroScene"
 import { BookCard } from "@/components/shared/BookCard"
 import { Button } from "@/components/ui/button"
 
@@ -13,36 +14,40 @@ export default function HomePage() {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-10">
-        <p className="text-sm font-medium text-primary">Thư viện UniLib</p>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-          Tìm sách, xem bản sẵn sàng và mượn tại quầy
-        </h1>
-        <p className="mt-3 max-w-xl text-sm text-slate-600">
-          Mỗi bạn đọc giữ tối đa 5 cuốn; thẻ QR có thời hạn 12 tháng. Thủ thư quản
-          lý đầu sách, bản sao vật lý và phiếu nhập kho ngay trên hệ thống.
-        </p>
-        <div className="mt-5">
-          <Link to="/books">
-            <Button>Tìm kiếm sách</Button>
-          </Link>
+      <section className="relative isolate overflow-hidden rounded-2xl bg-[#0069ad] text-white lg:flex lg:min-h-[460px] lg:items-center">
+        {/* Màn hình nhỏ: ảnh nằm trên chữ. Từ lg: ảnh phủ kín, chữ nằm ở mảng xanh bên trái. */}
+        <HeroScene />
+        <div className="p-6 sm:p-10 lg:w-[39%] lg:pr-0">
+          <p className="text-sm font-medium text-white">Thư viện UniLib</p>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-balance sm:text-3xl">
+            Tìm sách, xem bản sẵn sàng và mượn tại quầy
+          </h1>
+          <p className="mt-3 max-w-xl text-sm text-white">
+            Mỗi bạn đọc giữ tối đa 5 cuốn; thẻ QR có thời hạn 12 tháng. Thủ thư quản
+            lý đầu sách, bản sao vật lý và phiếu nhập kho ngay trên hệ thống.
+          </p>
+          <div className="mt-5">
+            <Link to="/books">
+              <Button className="bg-white text-[#005a9c] hover:bg-sky-50">Tìm kiếm sách</Button>
+            </Link>
+          </div>
         </div>
       </section>
 
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-slate-900">Sách gợi ý</h2>
-          <Link to="/books" className="text-sm font-medium text-primary hover:underline">
+          <Link to="/books" className="text-sm font-medium text-[#00457a] hover:underline">
             Xem tất cả
           </Link>
         </div>
 
         {isLoading && (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="h-32 animate-pulse rounded-xl border border-slate-200 bg-slate-100"
+                className="aspect-3/4 animate-pulse rounded-xl border border-slate-200 bg-slate-100"
               />
             ))}
           </div>
@@ -69,7 +74,7 @@ export default function HomePage() {
                 Thư viện chưa có sách trong danh mục.
               </p>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                 {(data?.Items ?? []).map((book) => (
                   <BookCard key={book.Id} book={book} />
                 ))}
