@@ -384,9 +384,9 @@ internal sealed class VerifyCardQrCommandHandler(
         var today = clock.Today;
 
         // Điều kiện 1: đúng định dạng và chữ ký HMAC hợp lệ.
-        var parsed = qrTokenService.ParseAndVerifySignature(request.QrToken.Trim());
-        if (!parsed.IsValid || string.IsNullOrEmpty(parsed.CardNo))
-            return Error.BusinessRule("BR-43", parsed.FailureReason ?? "Mã QR không hợp lệ hoặc bị giả mạo.", "Thẻ QR không hợp lệ");
+        var parsed = qrTokenService.Read(request.QrToken.Trim());
+        if (parsed is null)
+            return Error.BusinessRule("BR-43", "Định dạng hoặc chữ ký mã QR không hợp lệ (nghi ngờ QR giả mạo).", "Thẻ QR không hợp lệ");
 
         // Điều kiện 2: thẻ tồn tại trong hệ thống.
         var card = await db.LibraryCards.AsNoTracking()
@@ -396,7 +396,7 @@ internal sealed class VerifyCardQrCommandHandler(
             return Error.BusinessRule("BR-43", $"Không tìm thấy thẻ có số '{parsed.CardNo}'.", "Thẻ không tồn tại");
 
         // Điều kiện 3: phiên bản QR phải trùng phiên bản hiện tại (chống dùng lại QR cũ sau cấp lại).
-        if (parsed.QrVersion != card.QrVersion)
+        if (parsed.Version != card.QrVersion)
             return Error.BusinessRule("BR-43", "Mã QR cũ đã bị vô hiệu do thẻ đã được cấp lại. Vui lòng dùng mã QR mới nhất.", "Mã QR cũ");
 
         // Điều kiện 4: trạng thái Active và chưa quá ngày hết hạn.

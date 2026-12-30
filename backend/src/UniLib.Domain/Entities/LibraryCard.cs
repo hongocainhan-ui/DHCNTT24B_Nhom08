@@ -7,29 +7,38 @@ namespace UniLib.Domain.Entities;
 
 /// <summary>
 /// Thẻ bạn đọc QR có thời hạn (đề bài R6, BR-40 → BR-46).
-/// Áp dụng State pattern (ICardState) và đóng gói: đổi trạng thái, hạn thẻ, phiên bản QR chỉ qua phương thức.
+/// Áp dụng State pattern (ICardState) cho toàn bộ chuyển trạng thái thẻ.
 /// Mã QR không lưu trong CSDL: nó được tạo lại từ CardNo + QrVersion + ExpiresAt và ký HMAC-SHA256 (BR-42).
 /// </summary>
 public class LibraryCard : BaseEntity
 {
     private ICardState? _state;
+    private CardStatus _status = CardStatus.Active;
 
-    private LibraryCard() { }
-
-    public Guid ReaderId { get; private set; }
-    public Reader Reader { get; private set; } = null!;
+    public Guid ReaderId { get; set; }
+    public Reader Reader { get; set; } = null!;
 
     /// <summary>Dạng LC-2026-000123.</summary>
-    public string CardNo { get; private set; } = null!;
-    public DateOnly IssuedAt { get; private set; }
-    public DateOnly ExpiresAt { get; private set; }
-    public CardStatus Status { get; private set; } = CardStatus.Active;
-    public int QrVersion { get; private set; } = 1;
-    public string? LockReason { get; private set; }
+    public string CardNo { get; set; } = null!;
+    public DateOnly IssuedAt { get; set; }
+    public DateOnly ExpiresAt { get; set; }
+
+    public CardStatus Status
+    {
+        get => _status;
+        set
+        {
+            _status = value;
+            _state = null; // Đồng bộ lại State object nếu Status được gán từ EF Core hoặc unit test.
+        }
+    }
+
+    public int QrVersion { get; set; } = 1;
+    public string? LockReason { get; set; }
 
     public ICollection<CardEvent> Events { get; set; } = new List<CardEvent>();
 
-    public ICardState State => _state ??= CardStateFactory.FromStatus(Status);
+    public ICardState State => _state ??= CardStateFactory.FromStatus(_status);
 
     /// <summary>Factory Method: cấp thẻ mới ở trạng thái Active hợp lệ (BR-40).</summary>
     public static LibraryCard Issue(
@@ -68,8 +77,8 @@ public class LibraryCard : BaseEntity
         return card;
     }
 
-    /// <summary>Thẻ dùng được khi ở trạng thái Active và chưa quá ngày hết hạn (BR-41, BR-43).</summary>
-    public bool IsUsable(DateOnly today) => State.CanBorrow() && ExpiresAt >= today;
+    /// <summary>Thẻ dùng được để mượn: đang Active (theo ICardState) và chưa quá ngày hết hạn (BR-41, BR-43).</summary>
+    public bool IsUsable(DateOnly today) => State.CanBorrow() && today <= ExpiresAt;
 
     /// <summary>Gia hạn thẻ (BR-44). Trả về bản ghi lịch sử CardEvent.</summary>
     public CardEvent Renew(int months, DateOnly today, Guid? byUserId = null, string? note = null)
@@ -96,7 +105,7 @@ public class LibraryCard : BaseEntity
     {
         if (string.IsNullOrWhiteSpace(reason))
             throw new BusinessRuleException("BR-45", "Vui lòng nhập lý do khóa thẻ.");
-        if (Status == CardStatus.Revoked)
+        if (_status == CardStatus.Revoked)
             throw new BusinessRuleException("BR-45", "Thẻ đã hủy vĩnh viễn, không thể khóa.", "Thẻ đã bị hủy");
 
         var trimmed = reason.Trim();
@@ -115,7 +124,7 @@ public class LibraryCard : BaseEntity
     /// <summary>Hủy thẻ vĩnh viễn (BR-45).</summary>
     public CardEvent Revoke(Guid? byUserId = null, string? note = null)
     {
-        if (Status == CardStatus.Revoked)
+        if (_status == CardStatus.Revoked)
             throw new BusinessRuleException("BR-45", "Thẻ đã ở trạng thái hủy.", "Thẻ đã bị hủy");
 
         State.Revoke(this);
@@ -134,7 +143,7 @@ public class LibraryCard : BaseEntity
     internal void SetState(ICardState newState)
     {
         _state = newState;
-        Status = newState.Name;
+        _status = newState.Name;
     }
 
     internal void ExtendTo(DateOnly newExpiry)

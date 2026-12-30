@@ -36,11 +36,15 @@ public static class DependencyInjection
         services.AddSingleton<IDateTimeProvider>(sp => sp.GetRequiredService<SystemDateTimeProvider>());
         services.AddSingleton<IClockSimulator>(sp => sp.GetRequiredService<SystemDateTimeProvider>());
         services.AddScoped<ISystemConfigProvider, SystemConfigProvider>();
+        services.AddScoped<IRowLockService, RowLockService>();
+
+        // ----- Bảo mật: token QR có chữ ký HMAC (BR-42). Khóa đọc từ mục "Qr" của cấu hình. -----
+        services.AddOptions<QrOptions>().BindConfiguration(QrOptions.SectionName);
+        services.AddSingleton<IQrTokenService, HmacQrTokenService>();
 
         // ----- Xác thực, thẻ QR, PDF, Email (Kim Ngân — R6) -----
         services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
         services.AddSingleton<IJwtTokenService, JwtTokenService>();
-        services.AddSingleton<IQrTokenService, HmacQrTokenService>();
         services.AddSingleton<IQrImageGenerator, QrCoderImageGenerator>();
         services.AddSingleton<ICardPrinter, QuestPdfCardPrinter>();
         services.AddScoped<IEmailSender, SmtpEmailSender>();

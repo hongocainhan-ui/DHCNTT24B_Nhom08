@@ -2,23 +2,19 @@ using UniLib.Domain.Entities;
 
 namespace UniLib.Application.Common.Interfaces;
 
-/// <summary>Kết quả phân tích và kiểm tra chữ ký HMAC của mã QR thẻ bạn đọc (BR-42, BR-43).</summary>
-public sealed record QrTokenParseResult(
-    bool IsValid,
-    string? CardNo = null,
-    int QrVersion = 0,
-    DateOnly? ExpiresAt = null,
-    string? FailureReason = null)
-{
-    public static QrTokenParseResult Invalid(string reason) => new(false, FailureReason: reason);
-}
-
 /// <summary>
-/// Tạo và kiểm tra chữ ký số cho token QR: ULC1.{cardNo}.{qrVersion}.{yyyyMMdd}.{signature} (BR-42).
-/// Không chứa thông tin cá nhân của bạn đọc.
+/// Tạo và đọc token trong mã QR của thẻ (BR-42): <c>ULC1.{số thẻ}.{phiên bản}.{hạn dùng yyyyMMdd}.{chữ ký}</c>.
+/// Chỉ kiểm tra định dạng + chữ ký HMAC-SHA256; phần đối chiếu với thẻ trong CSDL (tồn tại, đúng phiên bản,
+/// còn hạn, đang hoạt động — BR-43) nằm ở <c>QrCardResolver</c> và <c>VerifyCardQrCommandHandler</c>.
+/// Cài đặt: Infrastructure/Security/HmacQrTokenService (Kim Ngân phụ trách, phần mượn sách dùng chung).
 /// </summary>
 public interface IQrTokenService
 {
     string CreateToken(LibraryCard card);
-    QrTokenParseResult ParseAndVerifySignature(string token);
+
+    /// <summary>Đọc token; trả về null nếu sai định dạng hoặc sai chữ ký (QR giả).</summary>
+    QrTokenPayload? Read(string token);
 }
+
+/// <summary>Nội dung đã xác minh chữ ký của một token QR.</summary>
+public sealed record QrTokenPayload(string CardNo, int Version, DateOnly ExpiresAt);

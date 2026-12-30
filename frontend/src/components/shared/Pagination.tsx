@@ -22,7 +22,7 @@ export function Pagination({
       >
         Trước
       </Button>
-      <span className="text-sm text-slate-600">
+      <span className="text-sm text-slate-800">
         Trang {page} / {totalPages}
       </span>
       <Button

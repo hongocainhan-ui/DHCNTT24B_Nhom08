@@ -12,6 +12,20 @@ public static class RecurringJobs
 
     public static void Register(IRecurringJobManager jobs)
     {
+        // Ái Nhân (Nên có): phiếu đặt trước quá hạn lấy → PickupExpired, 30 phút / lần (BR-25).
+        jobs.AddOrUpdate<PickupExpiryJob>(
+            "pickup-expiry",
+            job => job.RunAsync(CancellationToken.None),
+            "*/30 * * * *",
+            new RecurringJobOptions { TimeZone = VietnamTime });
+
+        // Ái Nhân (Nên có): nhắc sách sắp đến hạn / quá hạn lúc 08:00 mỗi ngày.
+        jobs.AddOrUpdate<DueReminderJob>(
+            "due-reminder",
+            job => job.RunAsync(CancellationToken.None),
+            "0 8 * * *",
+            new RecurringJobOptions { TimeZone = VietnamTime });
+
         // Kim Ngân (R6, BR-46): thẻ Active quá ngày hết hạn → Expired lúc 00:30 mỗi ngày (spec mục 13).
         jobs.AddOrUpdate<CardExpiryJob>(
             "card-expiry",
