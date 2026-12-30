@@ -18,7 +18,6 @@ public sealed class QrOptions
 /// <summary>
 /// Token QR có chữ ký (BR-42): <c>ULC1.LC-2026-000123.2.20271207.{HMAC-SHA256 dạng base64url}</c>.
 /// Không chứa thông tin cá nhân; không có khóa bí mật thì không tự tạo được token hợp lệ.
-/// Bản đủ dùng cho mượn sách tại quầy; Kim Ngân bổ sung unit test và dùng cho phần thẻ (R6).
 /// </summary>
 public sealed class HmacQrTokenService : IQrTokenService
 {
@@ -46,7 +45,8 @@ public sealed class HmacQrTokenService : IQrTokenService
 
         var parts = token.Trim().Split('.');
         if (parts.Length != 5 || parts[0] != Prefix) return null;
-        if (!int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out var version)) return null;
+        if (!int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out var version) || version <= 0)
+            return null;
         if (!DateOnly.TryParseExact(parts[3], "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var expiresAt))
             return null;
 

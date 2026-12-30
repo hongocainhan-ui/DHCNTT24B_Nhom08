@@ -1,5 +1,6 @@
 using UniLib.Domain.Common;
 using UniLib.Domain.Enums;
+using UniLib.Domain.Exceptions;
 using UniLib.Domain.ValueObjects;
 
 namespace UniLib.Domain.Entities;
@@ -14,6 +15,17 @@ public abstract class User : BaseEntity
     public string FullName { get; set; } = null!;
     public string PasswordHash { get; set; } = null!;
     public AccountStatus AccountStatus { get; set; } = AccountStatus.Active;
+
+    public void ChangePassword(string newPasswordHash)
+    {
+        if (string.IsNullOrWhiteSpace(newPasswordHash))
+            throw new BusinessRuleException("BR-01", "Mật khẩu mã hóa không được để trống.");
+        PasswordHash = newPasswordHash;
+    }
+
+    public void Deactivate() => AccountStatus = AccountStatus.Disabled;
+
+    public void Activate() => AccountStatus = AccountStatus.Active;
 }
 
 /// <summary>Bạn đọc. Mượn sách bằng thẻ QR (LibraryCard).</summary>
@@ -27,6 +39,9 @@ public class Reader : User
     public ICollection<LibraryCard> Cards { get; set; } = new List<LibraryCard>();
     public ICollection<LoanRequest> LoanRequests { get; set; } = new List<LoanRequest>();
     public ICollection<Fine> Fines { get; set; } = new List<Fine>();
+
+    /// <summary>Thẻ hiệu lực hiện tại (chưa bị hủy vĩnh viễn) — BR-40.</summary>
+    public LibraryCard? CurrentCard => Cards.FirstOrDefault(c => c.Status != CardStatus.Revoked);
 
     /// <summary>
     /// Kiểm tra bạn đọc có được mượn thêm <paramref name="newCount"/> cuốn không (đề bài R4).
