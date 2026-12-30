@@ -13,6 +13,7 @@ const readerNav = [
   { to: '/my/card', label: 'Thẻ của tôi' },
   { to: '/my/loans', label: 'Sách đang mượn' },
   { to: '/my/fines', label: 'Tiền phạt' },
+  { to: '/my/cart', label: 'Giỏ mượn' },
 ]
 
 export function MainLayout() {
@@ -20,14 +21,18 @@ export function MainLayout() {
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      'rounded-md px-3 py-2 text-sm font-medium transition-colors',
+      'rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors',
       isActive
         ? 'bg-primary/10 text-primary'
         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
     )
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+    <div className="relative isolate flex min-h-screen flex-col bg-slate-50 text-slate-900">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10 bg-[url(/backgrounds/thu-vien-nen-sang.webp)] bg-cover bg-left lg:bg-center"
+      />
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2 font-bold text-primary">
@@ -35,7 +40,7 @@ export function MainLayout() {
             <span className="text-lg tracking-tight">UniLib</span>
           </Link>
 
-          <nav className="hidden items-center gap-1 md:flex">
+          <nav className="hidden items-center gap-1 lg:flex">
             {publicNav.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.to === '/'} className={linkClass}>
                 {item.label}
@@ -48,7 +53,7 @@ export function MainLayout() {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden items-center gap-2 lg:flex">
             <Link
               to="/desk/checkout"
               className={buttonVariants({ variant: 'outline', size: 'sm' })}
@@ -65,7 +70,7 @@ export function MainLayout() {
           <button
             type="button"
             aria-label="Mở menu"
-            className="rounded-md p-2 text-slate-600 hover:bg-slate-100 md:hidden"
+            className="rounded-md p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
             onClick={() => setMobileOpen((prev) => !prev)}
           >
             {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -73,7 +78,7 @@ export function MainLayout() {
         </div>
 
         {mobileOpen && (
-          <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+          <div className="border-t border-slate-200 bg-white px-4 py-3 lg:hidden">
             <div className="flex flex-col gap-1">
               {[...publicNav, ...readerNav].map((item) => (
                 <NavLink

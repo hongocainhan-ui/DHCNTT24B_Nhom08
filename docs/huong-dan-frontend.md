@@ -80,6 +80,19 @@ là các guard hoạt động; không cần sửa `guards.tsx`.
 | `Pagination` | Điều hướng trước/sau cho mọi danh sách phân trang; ẩn khi `totalPages <= 1` | `{ page, totalPages, onPageChange }` |
 | `HoldingMeter` | Thước "Đang giữ x/5 cuốn" (BR-21: tối đa 5 cuốn/bạn đọc) | `{ holding, max = 5 }` |
 
+Phần mượn / trả / phạt (Ái Nhân) thêm:
+
+| Component | Dùng cho |
+|---|---|
+| `ScanInput` | Ô quét mã ở quầy (máy quét cầm tay hoặc nhập tay). Có sẵn prop `camera` để gắn `QrScanner` webcam |
+| `DataState` | Khung đang tải / lỗi / rỗng cho danh sách |
+| `Tabs` | Nhóm nút chuyển tab |
+| `LoanItemBadge`, `LoanStatusBadge` | Nhãn của một cuốn / của cả phiếu mượn |
+
+**Đăng nhập thử (tạm):** khi chạy `npm run dev`, trang `/login` cho chọn tài khoản mẫu (`TT001`, `SV001`…) qua header `X-Dev-User`. Khi có trang đăng nhập thật thì xóa `features/auth/DevLogin.tsx` và phần `DEV_USER_KEY` trong `api/client.ts`.
+
+**Kiểu JSON:** backend trả camelCase. `api/circulation.ts` khai báo camelCase; `api/books.ts` còn PascalCase nên đi qua `toPascal`.
+
 Khung trạng thái dữ liệu: trang dùng `useQuery` của TanStack Query và tự render 3 trạng thái `isLoading` (skeleton), `isError` (nút Thử lại), rỗng (danh sách 0) theo mẫu trong `features/catalog/HomePage.tsx`.
 
 ## 5. API R3 đã có (nhánh `feature/books-catalog`)
